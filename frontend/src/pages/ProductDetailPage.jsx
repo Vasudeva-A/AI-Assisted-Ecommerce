@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
-import { ArrowLeft, CheckCircle2, Package, ShoppingBag } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Heart, Package, ShoppingBag } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { catalogApi } from "../api/catalogApi";
 import { Alert } from "../components/Alert";
@@ -10,16 +10,26 @@ import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Skeleton } from "../components/Skeleton";
 import { ProductCard } from "../components/catalog/ProductCard";
+import { useAuth } from "../hooks/useAuth";
+import { useCart } from "../hooks/useCart";
+import { useToast } from "../hooks/useToast";
 import { formatPrice } from "../utils/format";
 
 export function ProductDetailPage() {
   const { slug } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { addItem, wishlistIds, toggleWishlist } = useCart();
+  const { showToast } = useToast();
   const [product, setProduct] = useState(null);
   const [related, setRelated] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedVariantId, setSelectedVariantId] = useState(null);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
+  const [quantity, setQuantity] = useState(1);
+  const [adding, setAdding] = useState(false);
+  const [togglingWish, setTogglingWish] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -75,6 +85,38 @@ export function ProductDetailPage() {
       product.variants.find((v) => v.size === size && v.color === selectedVariant?.color) ||
       product.variants.find((v) => v.size === size);
     if (match) setSelectedVariantId(match.id);
+  };
+
+  const isWishlisted = product ? wishlistIds.has(product.id) : false;
+
+  const handleAddToCart = async () => {
+    if (!selectedVariant || !selectedVariant.in_stock) return;
+    setAdding(true);
+    try {
+      await addItem(selectedVariant.id, quantity);
+      showToast("Added to cart.", "success");
+    } catch (err) {
+      showToast(err.message, "danger");
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const handleToggleWishlist = async () => {
+    if (!user) {
+      showToast("Please sign in to save items to your wishlist.", "info");
+      navigate("/login");
+      return;
+    }
+    setTogglingWish(true);
+    try {
+      const saved = await toggleWishlist(product.id);
+      showToast(saved ? "Saved to wishlist." : "Removed from wishlist.", "info");
+    } catch (err) {
+      showToast(err.message, "danger");
+    } finally {
+      setTogglingWish(false);
+    }
   };
 
   if (loading) {
@@ -269,12 +311,52 @@ export function ProductDetailPage() {
                 )}
               </div>
 
-              <Button disabled className="w-full" size="lg">
-                <ShoppingBag className="h-4 w-4" />
-                <span>
-                  {selectedVariant.in_stock ? "Add to cart (Phase 3)" : "Currently unavailable"}
-                </span>
-              </Button>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                {selectedVariant.in_stock && (
+                  <div className="inline-flex h-11 items-center rounded-lg border border-line-strong bg-surface">
+                    <button
+                      type="button"
+                      aria-label="Decrease quantity"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      className="px-3 text-base text-ink-muted hover:text-ink cursor-pointer"
+                    >
+                      -
+                    </button>
+                    <span className="min-w-8 text-center text-sm font-medium text-ink">
+                      {quantity}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Increase quantity"
+                      onClick={() => setQuantity((q) => Math.min(selectedVariant.stock_qty, q + 1))}
+                      className="px-3 text-base text-ink-muted hover:text-ink cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
+                )}
+
+                <Button
+                  onClick={handleAddToCart}
+                  loading={adding}
+                  disabled={!selectedVariant.in_stock}
+                  className="flex-1"
+                  size="lg"
+                >
+                  <ShoppingBag className="h-4 w-4" />
+                  <span>{selectedVariant.in_stock ? "Add to cart" : "Currently unavailable"}</span>
+                </Button>
+
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  loading={togglingWish}
+                  onClick={handleToggleWishlist}
+                  aria-label={isWishlisted ? "Remove from wishlist" : "Save to wishlist"}
+                >
+                  <Heart className={`h-4 w-4 ${isWishlisted ? "fill-danger text-danger" : ""}`} />
+                </Button>
+              </div>
             </div>
           )}
         </div>
