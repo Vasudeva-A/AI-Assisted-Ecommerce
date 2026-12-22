@@ -203,8 +203,12 @@ class CatalogApiTests(APITestCase):
             detail = self.client.get(reverse("catalog-product-detail", args=["linen-overshirt"]))
             self.assertEqual(detail.status_code, status.HTTP_200_OK)
 
-        # Home endpoint: categories + brands + featured (+images) + newest (+images) = 6.
-        with self.assertNumQueries(6):
+        # Home endpoint: categories + brands + featured (+images) + newest (+images)
+        # + banners + cached site_settings = 7 (or 8 if site_settings cache is cold).
+        from apps.dashboard.settings_service import get_site_settings
+
+        get_site_settings()
+        with self.assertNumQueries(7):
             home = self.client.get(reverse("catalog-home"))
             self.assertEqual(home.status_code, status.HTTP_200_OK)
 
