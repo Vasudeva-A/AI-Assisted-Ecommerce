@@ -83,14 +83,15 @@ Development uses Django's console email backend (`EMAIL_BACKEND=django.core.mail
 
 `scripts/env.ps1` sets `PATH`, `PIP_CACHE_DIR`, `NPM_CONFIG_CACHE`, `RUFF_CACHE_DIR`, `OLLAMA_MODELS`, `OLLAMA_HOST`, `TEMP`, and `TMP` strictly for the current PowerShell process and its children. Nothing is installed globally and no Windows registry or system PATH entries are modified.
 
-## Seed Sample Catalog
+## Seed Sample Data
 
-Populate sample categories, brands, products, variants, and locally generated placeholder images (safe to run multiple times without creating duplicates):
+Populate sample catalog items (with locally generated placeholder images) and sample coupons (`WELCOME10`, `FLAT300`, `EXPIRED50`). Both commands are safe to run multiple times without creating duplicates:
 
 ```powershell
 . .\scripts\env.ps1
 Push-Location .\backend
 .\.venv\Scripts\python.exe manage.py seed_catalog
+.\.venv\Scripts\python.exe manage.py seed_coupons
 Pop-Location
 ```
 
@@ -98,8 +99,9 @@ Pop-Location
 
 - Phase 0: Plan and local environment setup (complete)
 - Phase 1: Authentication and design base (complete)
-- Phase 2: Catalog (complete, awaiting approval)
-- Phase 3: Shopping (pending)
+- Phase 2: Catalog (complete)
+- Phase 3A: Cart, wishlist, coupons, and COD checkout (complete, awaiting approval)
+- Phase 3B: Razorpay test mode, returns, invoice PDF, verified-buyer reviews (pending)
 - Phase 4: Admin dashboard (pending)
 - Phase 5: AI agent with Ollama (pending)
 - Phase 6: Design polish and animation (pending)
