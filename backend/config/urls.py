@@ -17,6 +17,8 @@ urlpatterns = [
     path("api/v1/health/", health_view, name="health"),
     path("api/v1/", include("apps.accounts.urls")),
     path("api/v1/catalog/", include("apps.catalog.urls")),
+    path("api/v1/", include("apps.cart.urls")),
+    path("api/v1/", include("apps.orders.urls")),
 ]
 
 if settings.DEBUG:
