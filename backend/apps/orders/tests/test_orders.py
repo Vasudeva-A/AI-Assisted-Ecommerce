@@ -307,8 +307,8 @@ class OrdersAndCheckoutTests(APITestCase):
         with self.assertNumQueries(3):
             self.assertEqual(self.client.get(reverse("order-list")).status_code, 200)
 
-        # Order detail: user + order + prefetched items + prefetched status_history = 4.
-        with self.assertNumQueries(4):
+        # Order detail: user + order + items + status_history + payments + return_requests = 6.
+        with self.assertNumQueries(6):
             self.assertEqual(
                 self.client.get(reverse("order-detail", args=[order_number])).status_code, 200
             )
