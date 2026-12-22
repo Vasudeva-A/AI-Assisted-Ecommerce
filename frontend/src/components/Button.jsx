@@ -1,14 +1,14 @@
 import { Loader2 } from "lucide-react";
 
 const VARIANT_CLASSES = {
-  primary: "bg-accent text-white hover:bg-accent-hover border-transparent",
+  primary: "bg-accent text-accent-ink hover:bg-accent-hover border-transparent",
   secondary: "bg-surface text-ink border border-line-strong hover:bg-surface-muted",
   ghost: "bg-transparent text-ink hover:bg-surface-muted border-transparent",
-  danger: "bg-danger text-white hover:opacity-90 border-transparent",
+  danger: "bg-danger text-danger-ink hover:opacity-90 border-transparent",
 };
 
 const SIZE_CLASSES = {
-  sm: "h-8 px-3 text-xs",
+  sm: "h-9 px-3 text-xs",
   md: "h-10 px-4 text-sm",
   lg: "h-11 px-5 text-sm",
 };
