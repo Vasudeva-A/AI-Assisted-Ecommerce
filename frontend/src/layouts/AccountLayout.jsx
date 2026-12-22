@@ -1,0 +1,45 @@
+import { MapPin, User } from "lucide-react";
+import { NavLink, Outlet } from "react-router-dom";
+
+const NAV_ITEMS = [
+  { to: "/account", label: "Profile & Security", icon: User, end: true },
+  { to: "/account/addresses", label: "Addresses", icon: MapPin, end: false },
+];
+
+export function AccountLayout() {
+  return (
+    <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+      <aside className="space-y-1">
+        <h1 className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-ink-subtle">
+          Account
+        </h1>
+        <nav className="flex flex-row gap-1 overflow-x-auto lg:flex-col" aria-label="Account menu">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    isActive
+                      ? "bg-accent-soft text-accent"
+                      : "text-ink-muted hover:bg-surface-muted hover:text-ink"
+                  }`
+                }
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{item.label}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
+      </aside>
+
+      <div className="min-w-0">
+        <Outlet />
+      </div>
+    </div>
+  );
+}
