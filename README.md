@@ -5,27 +5,36 @@ Full-stack e-commerce web application with a custom React admin dashboard and a 
 ## Stack
 
 - Frontend: React (Vite), Tailwind CSS, Framer Motion
-- Backend: Django, Django REST Framework
+- Backend: Django 5.2, Django REST Framework, SimpleJWT
 - Database: SQLite (read from `DATABASE_URL`; switchable to PostgreSQL later)
 - AI Agent: Ollama (portable local binary, port `11435`, default model `qwen2.5:1.5b`)
 
 ## Documentation
 
 - [Architecture plan (folder structure, ER diagram, API & page lists)](docs/architecture.md)
+- [Google OAuth setup guide and redirect URI](docs/oauth-setup.md)
 
 ## Quick Start
 
-1. Copy `.env.example` to `.env` and fill in local values (`scripts\setup-tools.ps1` creates `.env` with a random `SECRET_KEY` if missing).
-2. Download and install portable tools locally inside `tools/`:
+1. Download and install portable tools locally inside `tools/` (creates `.env` with a generated `SECRET_KEY` if missing):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\setup-tools.ps1
 ```
 
-3. Start all available project services:
+2. Run database migrations:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
+. .\scripts\env.ps1
+Push-Location .\backend
+.\.venv\Scripts\python.exe manage.py migrate
+Pop-Location
+```
+
+3. Start all services (or pass `-SkipOllama` when Ollama is not needed yet):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1 -SkipOllama
 ```
 
 4. Check running services:
@@ -40,12 +49,35 @@ powershell -ExecutionPolicy Bypass -File .\scripts\status.ps1
 powershell -ExecutionPolicy Bypass -File .\scripts\stop.ps1
 ```
 
-## Local Ports and Files
+## Local URLs and Files
 
-- SQLite database (Phase 1+): `backend/db.sqlite3` (via `DATABASE_URL=sqlite:///db.sqlite3`)
+- Frontend: `http://127.0.0.1:5173` (proxies `/api` and `/media` to Django for same-origin cookies and CSRF)
+- Backend API: `http://127.0.0.1:8000/api/v1/`
+- Health check: `http://127.0.0.1:8000/api/v1/health/`
+- SQLite database: `backend/db.sqlite3` (via `DATABASE_URL=sqlite:///db.sqlite3`)
 - Ollama: `127.0.0.1:11435` (models in `tools/ollama-models`)
-- Django API (Phase 1+): `127.0.0.1:8000`
-- Vite Frontend (Phase 1+): `127.0.0.1:5173`
+
+## Development Checks
+
+Backend (from `backend/` after dot-sourcing `scripts\env.ps1`):
+
+```powershell
+.\.venv\Scripts\python.exe manage.py test
+.\.venv\Scripts\ruff.exe check .
+.\.venv\Scripts\ruff.exe format --check .
+```
+
+Frontend (from `frontend/` after dot-sourcing `scripts\env.ps1`):
+
+```powershell
+npm run lint
+npm run format:check
+npm run build
+```
+
+## Development Email
+
+Development uses Django's console email backend (`EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`). Verification and password reset links are written to `logs\django.log` when running via `scripts\start.ps1`, or directly to stdout when running `manage.py runserver`.
 
 ## Local-Only Isolation
 
@@ -53,8 +85,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\stop.ps1
 
 ## Phase Status
 
-- Phase 0: Plan and local environment setup (complete, awaiting approval)
-- Phase 1: Authentication and design base (pending)
+- Phase 0: Plan and local environment setup (complete)
+- Phase 1: Authentication and design base (complete, awaiting approval)
 - Phase 2: Catalog (pending)
 - Phase 3: Shopping (pending)
 - Phase 4: Admin dashboard (pending)
