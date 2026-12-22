@@ -10,6 +10,7 @@ import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Skeleton } from "../components/Skeleton";
 import { ProductCard } from "../components/catalog/ProductCard";
+import { ProductReviewsSection } from "../features/reviews/ProductReviewsSection";
 import { useAuth } from "../hooks/useAuth";
 import { useCart } from "../hooks/useCart";
 import { useToast } from "../hooks/useToast";
@@ -372,6 +373,8 @@ export function ProductDetailPage() {
           </div>
         </section>
       )}
+
+      <ProductReviewsSection slug={product.slug} />
     </div>
   );
 }

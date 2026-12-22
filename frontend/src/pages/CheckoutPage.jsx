@@ -1,4 +1,4 @@
-import { CheckCircle2, MapPin, Tag, Truck } from "lucide-react";
+import { CheckCircle2, CreditCard, MapPin, Tag, Truck } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -13,6 +13,7 @@ import { Spinner } from "../components/Spinner";
 import { useCart } from "../hooks/useCart";
 import { useToast } from "../hooks/useToast";
 import { formatPrice } from "../utils/format";
+import { loadRazorpayScript } from "../utils/razorpay";
 
 function createIdempotencyKey() {
   if (window.crypto?.randomUUID) {
@@ -29,6 +30,8 @@ export function CheckoutPage() {
 
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [razorpayEnabled, setRazorpayEnabled] = useState(false);
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState("");
   const [couponError, setCouponError] = useState("");
@@ -46,13 +49,14 @@ export function CheckoutPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([accountApi.listAddresses(), loadPreview("")])
-      .then(([addrRes]) => {
+    Promise.all([accountApi.listAddresses(), ordersApi.getCheckoutConfig(), loadPreview("")])
+      .then(([addrRes, cfgRes]) => {
         if (!active) return;
         const list = addrRes.addresses || [];
         setAddresses(list);
         const defaultAddr = list.find((a) => a.is_default) || list[0];
         if (defaultAddr) setSelectedAddressId(defaultAddr.id);
+        setRazorpayEnabled(Boolean(cfgRes.razorpayEnabled));
       })
       .catch((err) => {
         if (!active) return;
@@ -94,6 +98,64 @@ export function CheckoutPage() {
     }
   };
 
+  const openRazorpayModal = async (order, rzpConfig) => {
+    const loaded = await loadRazorpayScript();
+    if (!loaded || !window.Razorpay) {
+      await ordersApi.failRazorpayPayment({
+        razorpay_order_id: rzpConfig.order_id,
+        reason: "Checkout script failed to load.",
+      });
+      showToast("Could not load Razorpay checkout. You can retry from your order page.", "danger");
+      navigate(`/account/orders/${order.order_number}`, { replace: true });
+      return;
+    }
+
+    const rzp = new window.Razorpay({
+      ...rzpConfig,
+      handler: async (response) => {
+        try {
+          await ordersApi.verifyRazorpayPayment({
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+          });
+          showToast("Payment verified and order confirmed.", "success");
+        } catch (err) {
+          showToast(err.message, "danger");
+        } finally {
+          navigate(`/account/orders/${order.order_number}`, { replace: true });
+        }
+      },
+      modal: {
+        ondismiss: async () => {
+          try {
+            await ordersApi.failRazorpayPayment({
+              razorpay_order_id: rzpConfig.order_id,
+              reason: "Checkout window closed before completion.",
+            });
+          } catch {
+            // Keep navigation smooth even if fail recording is rejected.
+          }
+          showToast("Payment cancelled. You can retry before the timer expires.", "info");
+          navigate(`/account/orders/${order.order_number}`, { replace: true });
+        },
+      },
+    });
+    rzp.on("payment.failed", async (resp) => {
+      try {
+        await ordersApi.failRazorpayPayment({
+          razorpay_order_id: rzpConfig.order_id,
+          reason: resp?.error?.description || "Payment failed.",
+        });
+      } catch {
+        // Order page shows latest status.
+      }
+      showToast("Payment failed. You can retry from your order page.", "danger");
+      navigate(`/account/orders/${order.order_number}`, { replace: true });
+    });
+    rzp.open();
+  };
+
   const handlePlaceOrder = async () => {
     if (!selectedAddressId) {
       setError("Please select a shipping address.");
@@ -106,9 +168,13 @@ export function CheckoutPage() {
         address_id: selectedAddressId,
         coupon_code: appliedCoupon,
         idempotency_key: idempotencyKeyRef.current,
-        payment_method: "cod",
+        payment_method: paymentMethod,
       });
       await refreshCart();
+      if (paymentMethod === "razorpay" && res.razorpay?.order_id) {
+        await openRazorpayModal(res.order, res.razorpay);
+        return;
+      }
       showToast(
         res.duplicate ? "Order already placed." : "Order confirmed with Cash on Delivery.",
         "success"
@@ -219,15 +285,57 @@ export function CheckoutPage() {
               <Truck className="h-4 w-4 text-accent" />
               <h2 className="text-lg font-semibold text-ink">Payment method</h2>
             </div>
-            <div className="flex items-start gap-3 rounded-xl border border-accent bg-accent-soft/40 p-4">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-              <div className="text-sm">
-                <p className="font-semibold text-ink">Cash on Delivery (COD)</p>
-                <p className="text-ink-muted">
-                  Pay when your order arrives. Online payment (Razorpay test mode) arrives in Phase
-                  3B.
-                </p>
-              </div>
+
+            <div className="space-y-2.5">
+              <label
+                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${
+                  paymentMethod === "cod"
+                    ? "border-accent bg-accent-soft/40"
+                    : "border-line bg-surface hover:border-line-strong"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="payment_method"
+                  checked={paymentMethod === "cod"}
+                  onChange={() => setPaymentMethod("cod")}
+                  className="mt-1 accent-accent"
+                />
+                <div className="text-sm">
+                  <p className="flex items-center gap-1.5 font-semibold text-ink">
+                    <CheckCircle2 className="h-4 w-4 text-accent" />
+                    <span>Cash on Delivery (COD)</span>
+                  </p>
+                  <p className="text-ink-muted">Pay when your order arrives.</p>
+                </div>
+              </label>
+
+              {razorpayEnabled && (
+                <label
+                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${
+                    paymentMethod === "razorpay"
+                      ? "border-accent bg-accent-soft/40"
+                      : "border-line bg-surface hover:border-line-strong"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="payment_method"
+                    checked={paymentMethod === "razorpay"}
+                    onChange={() => setPaymentMethod("razorpay")}
+                    className="mt-1 accent-accent"
+                  />
+                  <div className="text-sm">
+                    <p className="flex items-center gap-1.5 font-semibold text-ink">
+                      <CreditCard className="h-4 w-4 text-accent" />
+                      <span>Razorpay (Test Mode)</span>
+                    </p>
+                    <p className="text-ink-muted">
+                      UPI, card, or netbanking via Razorpay sandbox. No real charges.
+                    </p>
+                  </div>
+                </label>
+              )}
             </div>
           </Card>
         </div>
@@ -293,7 +401,7 @@ export function CheckoutPage() {
               className="w-full"
               size="lg"
             >
-              Place COD order
+              {paymentMethod === "razorpay" ? "Pay with Razorpay (Test)" : "Place COD order"}
             </Button>
           </Card>
         </aside>
