@@ -42,6 +42,14 @@ export function StorefrontLayout() {
               Shop
             </Link>
 
+            {user && (user.role === "admin" || user.role === "staff") && (
+              <Link
+                to="/admin"
+                className="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-accent transition-colors hover:bg-accent-soft sm:px-3"
+              >
+                Admin
+              </Link>
+            )}
             {user && (
               <Link
                 to="/account/wishlist"

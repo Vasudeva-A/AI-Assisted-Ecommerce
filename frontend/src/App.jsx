@@ -7,9 +7,16 @@ import { CartProvider } from "./hooks/useCart";
 import { ThemeProvider } from "./hooks/useTheme";
 import { ToastProvider } from "./hooks/useToast";
 import { AccountLayout } from "./layouts/AccountLayout";
+import { AdminLayout } from "./layouts/AdminLayout";
 import { AuthLayout } from "./layouts/AuthLayout";
 import { StorefrontLayout } from "./layouts/StorefrontLayout";
 import { AddressesPage } from "./pages/AddressesPage";
+import { AdminAuditLogsPage } from "./pages/admin/AdminAuditLogsPage";
+import { AdminCategoriesPage } from "./pages/admin/AdminCategoriesPage";
+import { AdminOrdersPage } from "./pages/admin/AdminOrdersPage";
+import { AdminOverviewPage } from "./pages/admin/AdminOverviewPage";
+import { AdminProductsPage } from "./pages/admin/AdminProductsPage";
+import { AdminReturnsPage } from "./pages/admin/AdminReturnsPage";
 import { CartPage } from "./pages/CartPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
@@ -25,6 +32,7 @@ import { RegisterPage } from "./pages/RegisterPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { VerifyEmailPage } from "./pages/VerifyEmailPage";
 import { WishlistPage } from "./pages/WishlistPage";
+import { AdminRoute } from "./routes/AdminRoute";
 import { GuestRoute } from "./routes/GuestRoute";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
 
@@ -65,6 +73,22 @@ export default function App() {
                       <Route path="addresses" element={<AddressesPage />} />
                     </Route>
                     <Route path="*" element={<NotFoundPage />} />
+                  </Route>
+
+                  <Route
+                    path="admin"
+                    element={
+                      <AdminRoute>
+                        <AdminLayout />
+                      </AdminRoute>
+                    }
+                  >
+                    <Route index element={<AdminOverviewPage />} />
+                    <Route path="products" element={<AdminProductsPage />} />
+                    <Route path="categories" element={<AdminCategoriesPage />} />
+                    <Route path="orders" element={<AdminOrdersPage />} />
+                    <Route path="returns" element={<AdminReturnsPage />} />
+                    <Route path="audit-logs" element={<AdminAuditLogsPage />} />
                   </Route>
 
                   <Route element={<AuthLayout />}>
