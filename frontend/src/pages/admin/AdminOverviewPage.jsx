@@ -180,7 +180,7 @@ export function AdminOverviewPage() {
             <p className="text-sm text-ink-muted">No valid sales in this date range.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="w-full min-w-[360px] text-left text-sm">
                 <thead className="border-b border-line text-xs text-ink-subtle">
                   <tr>
                     <th className="py-2 pr-3 font-medium">Product</th>
@@ -213,7 +213,7 @@ export function AdminOverviewPage() {
             <p className="text-sm text-ink-muted">All active variants are above threshold.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="w-full min-w-[360px] text-left text-sm">
                 <thead className="border-b border-line text-xs text-ink-subtle">
                   <tr>
                     <th className="py-2 pr-3 font-medium">Variant</th>

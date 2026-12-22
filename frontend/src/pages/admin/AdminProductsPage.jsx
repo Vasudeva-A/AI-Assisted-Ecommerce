@@ -9,7 +9,7 @@ import { Card } from "../../components/Card";
 import { Input } from "../../components/Input";
 import { Modal } from "../../components/Modal";
 import { Pagination } from "../../components/Pagination";
-import { Spinner } from "../../components/Spinner";
+import { TableSkeleton } from "../../components/Skeleton";
 import { useDebounce } from "../../hooks/useDebounce";
 import { useToast } from "../../hooks/useToast";
 import { formatPrice } from "../../utils/format";
@@ -212,6 +212,7 @@ export function AdminProductsPage() {
             setPage(1);
           }}
           placeholder="Search products..."
+          aria-label="Search products"
           className="w-full rounded-lg border border-line-strong bg-surface py-2 pl-9 pr-3 text-sm text-ink focus:border-accent"
         />
       </div>
@@ -219,10 +220,10 @@ export function AdminProductsPage() {
       {error && <Alert variant="danger">{error}</Alert>}
 
       {loading ? (
-        <Spinner label="Loading products..." />
+        <TableSkeleton rows={6} columns={6} />
       ) : (
         <Card className="overflow-x-auto p-0">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[680px] text-left text-sm">
             <thead className="border-b border-line bg-surface-muted text-xs text-ink-subtle">
               <tr>
                 <th className="px-4 py-3 font-medium">Product</th>
@@ -234,38 +235,51 @@ export function AdminProductsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {products.map((product) => (
-                <tr key={product.id}>
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-ink">{product.name}</p>
-                    <p className="font-mono text-xs text-ink-subtle">{product.slug}</p>
-                  </td>
-                  <td className="px-4 py-3 text-ink-muted">{product.category_name}</td>
-                  <td className="px-4 py-3 text-ink">{formatPrice(product.base_price)}</td>
-                  <td className="px-4 py-3 text-ink-muted">
-                    {product.total_stock} ({product.variant_count} var)
-                  </td>
-                  <td className="px-4 py-3">
-                    <Badge tone={product.is_active ? "success" : "danger"}>
-                      {product.is_active ? "Active" : "Hidden"}
-                    </Badge>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right">
-                    <div className="inline-flex gap-1">
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => openManageDetail(product.id)}
-                      >
-                        Stock & Images
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => openEdit(product)}>
-                        <Pencil className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
+              {products.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-8 text-center text-ink-muted">
+                    No products found.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                products.map((product) => (
+                  <tr key={product.id}>
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-ink">{product.name}</p>
+                      <p className="font-mono text-xs text-ink-subtle">{product.slug}</p>
+                    </td>
+                    <td className="px-4 py-3 text-ink-muted">{product.category_name}</td>
+                    <td className="px-4 py-3 text-ink">{formatPrice(product.base_price)}</td>
+                    <td className="px-4 py-3 text-ink-muted">
+                      {product.total_stock} ({product.variant_count} var)
+                    </td>
+                    <td className="px-4 py-3">
+                      <Badge tone={product.is_active ? "success" : "danger"}>
+                        {product.is_active ? "Active" : "Hidden"}
+                      </Badge>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-right">
+                      <div className="inline-flex gap-1">
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => openManageDetail(product.id)}
+                        >
+                          Stock & Images
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          aria-label={`Edit ${product.name}`}
+                          onClick={() => openEdit(product)}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </Card>
@@ -292,8 +306,14 @@ export function AdminProductsPage() {
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="block text-sm font-medium text-ink">Category</label>
+              <label
+                htmlFor="admin-product-category"
+                className="block text-sm font-medium text-ink"
+              >
+                Category
+              </label>
               <select
+                id="admin-product-category"
                 value={form.category}
                 onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
                 required
@@ -308,8 +328,11 @@ export function AdminProductsPage() {
               </select>
             </div>
             <div className="space-y-1.5">
-              <label className="block text-sm font-medium text-ink">Brand</label>
+              <label htmlFor="admin-product-brand" className="block text-sm font-medium text-ink">
+                Brand
+              </label>
               <select
+                id="admin-product-brand"
                 value={form.brand}
                 onChange={(e) => setForm((p) => ({ ...p, brand: e.target.value }))}
                 className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink"

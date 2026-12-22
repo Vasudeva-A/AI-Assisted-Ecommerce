@@ -9,7 +9,7 @@ import { Card } from "../../components/Card";
 import { Input } from "../../components/Input";
 import { Modal } from "../../components/Modal";
 import { Pagination } from "../../components/Pagination";
-import { Spinner } from "../../components/Spinner";
+import { TableSkeleton } from "../../components/Skeleton";
 import { useDebounce } from "../../hooks/useDebounce";
 import { useToast } from "../../hooks/useToast";
 import { formatPrice } from "../../utils/format";
@@ -121,6 +121,7 @@ export function AdminOrdersPage() {
               setPage(1);
             }}
             placeholder="Search order # or email..."
+            aria-label="Search orders"
             className="w-full rounded-lg border border-line-strong bg-surface py-2 pl-9 pr-3 text-sm text-ink focus:border-accent"
           />
         </div>
@@ -145,10 +146,10 @@ export function AdminOrdersPage() {
       {error && <Alert variant="danger">{error}</Alert>}
 
       {loading ? (
-        <Spinner label="Loading orders..." />
+        <TableSkeleton rows={6} columns={6} />
       ) : (
         <Card className="overflow-x-auto p-0">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[680px] text-left text-sm">
             <thead className="border-b border-line bg-surface-muted text-xs text-ink-subtle">
               <tr>
                 <th className="px-4 py-3 font-medium">Order</th>
@@ -219,8 +220,11 @@ export function AdminOrdersPage() {
 
             {selectedOrder.allowed_next_statuses.length > 0 && (
               <div className="space-y-1.5">
-                <label className="block font-medium text-ink">Transition to</label>
+                <label htmlFor="admin-order-next-status" className="block font-medium text-ink">
+                  Transition to
+                </label>
                 <select
+                  id="admin-order-next-status"
                   value={nextStatus}
                   onChange={(e) => setNextStatus(e.target.value)}
                   className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink"

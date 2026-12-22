@@ -6,7 +6,7 @@ import { Alert } from "../../components/Alert";
 import { Badge } from "../../components/Badge";
 import { Card } from "../../components/Card";
 import { Pagination } from "../../components/Pagination";
-import { Spinner } from "../../components/Spinner";
+import { TableSkeleton } from "../../components/Skeleton";
 import { useDebounce } from "../../hooks/useDebounce";
 
 export function AdminAuditLogsPage() {
@@ -93,10 +93,10 @@ export function AdminAuditLogsPage() {
       {error && <Alert variant="danger">{error}</Alert>}
 
       {loading ? (
-        <Spinner label="Loading audit logs..." />
+        <TableSkeleton rows={6} columns={5} />
       ) : (
         <Card className="overflow-x-auto p-0">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[680px] text-left text-sm">
             <thead className="border-b border-line bg-surface-muted text-xs text-ink-subtle">
               <tr>
                 <th className="px-4 py-3 font-medium">Time</th>
