@@ -4,6 +4,7 @@ import { Link, Outlet, useNavigate } from "react-router-dom";
 import { Avatar } from "../components/Avatar";
 import { Button } from "../components/Button";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { AgentChatWidget } from "../features/agent/AgentChatWidget";
 import { useAuth } from "../hooks/useAuth";
 import { useCart } from "../hooks/useCart";
 import { useToast } from "../hooks/useToast";
@@ -131,6 +132,8 @@ export function StorefrontLayout() {
           </div>
         </div>
       </footer>
+
+      <AgentChatWidget />
     </div>
   );
 }
