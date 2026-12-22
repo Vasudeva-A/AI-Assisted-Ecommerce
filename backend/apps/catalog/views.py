@@ -23,10 +23,29 @@ class HomeCatalogView(APIView):
     authentication_classes = []
 
     def get(self, request):
+        from apps.dashboard.settings_service import (
+            get_active_banners,
+            get_public_site_settings_dict,
+        )
+
+        from .serializers import build_media_url
+
         data = get_home_data()
         context = {"request": request}
+        banners = [
+            {
+                "id": str(b.id),
+                "title": b.title,
+                "subtitle": b.subtitle,
+                "image_url": build_media_url(request, b.image),
+                "link_url": b.link_url,
+            }
+            for b in get_active_banners()
+        ]
         return Response(
             {
+                "banners": banners,
+                "site_settings": get_public_site_settings_dict(),
                 "categories": CategorySummarySerializer(
                     data["categories"], many=True, context=context
                 ).data,

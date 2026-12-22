@@ -19,10 +19,18 @@ FREE_SHIPPING_THRESHOLD = Decimal("1999.00")
 STANDARD_SHIPPING_FEE = Decimal("99.00")
 
 
+def get_shipping_config() -> tuple[Decimal, Decimal]:
+    from apps.dashboard.settings_service import get_site_settings
+
+    setting = get_site_settings()
+    return setting.free_shipping_threshold, setting.shipping_fee
+
+
 def calculate_shipping_fee(subtotal: Decimal) -> Decimal:
-    if subtotal <= Decimal("0.00") or subtotal >= FREE_SHIPPING_THRESHOLD:
+    threshold, fee = get_shipping_config()
+    if subtotal <= Decimal("0.00") or subtotal >= threshold:
         return Decimal("0.00")
-    return STANDARD_SHIPPING_FEE
+    return fee
 
 
 def set_cart_cookie(response, guest_token: str) -> None:
@@ -93,12 +101,13 @@ def get_cart_items_queryset(cart: Cart):
 
 def serialize_cart_payload(cart: Cart | None, request=None) -> dict:
     if cart is None:
+        threshold, _fee = get_shipping_config()
         return {
             "items": [],
             "total_quantity": 0,
             "subtotal": "0.00",
             "shipping_fee": "0.00",
-            "free_shipping_threshold": str(FREE_SHIPPING_THRESHOLD),
+            "free_shipping_threshold": str(threshold),
             "estimated_total": "0.00",
             "has_stock_issues": False,
         }
@@ -152,6 +161,7 @@ def serialize_cart_payload(cart: Cart | None, request=None) -> dict:
             }
         )
 
+    threshold, _fee = get_shipping_config()
     shipping_fee = calculate_shipping_fee(subtotal)
     estimated_total = subtotal + shipping_fee
     return {
@@ -159,7 +169,7 @@ def serialize_cart_payload(cart: Cart | None, request=None) -> dict:
         "total_quantity": total_quantity,
         "subtotal": str(subtotal),
         "shipping_fee": str(shipping_fee),
-        "free_shipping_threshold": str(FREE_SHIPPING_THRESHOLD),
+        "free_shipping_threshold": str(threshold),
         "estimated_total": str(estimated_total),
         "has_stock_issues": has_stock_issues,
     }

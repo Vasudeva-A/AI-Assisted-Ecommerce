@@ -9,15 +9,21 @@ def _ascii_safe(value: str) -> str:
 
 def build_invoice_pdf(order: Order) -> bytes:
     """Build a downloadable invoice PDF strictly from order snapshots."""
+    from apps.dashboard.settings_service import get_site_settings
+
+    site_settings = get_site_settings()
     pdf = FPDF()
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.add_page()
 
     pdf.set_font("Helvetica", "B", 20)
-    pdf.cell(0, 10, "Kora Market", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 10, _ascii_safe(site_settings.store_name), new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 10)
     pdf.set_text_color(90, 90, 90)
-    pdf.cell(0, 6, "Tax Invoice", new_x="LMARGIN", new_y="NEXT")
+    header_sub = "Tax Invoice"
+    if site_settings.contact_email:
+        header_sub = f"Tax Invoice - {_ascii_safe(site_settings.contact_email)}"
+    pdf.cell(0, 6, header_sub, new_x="LMARGIN", new_y="NEXT")
     pdf.ln(6)
 
     pdf.set_text_color(20, 20, 20)

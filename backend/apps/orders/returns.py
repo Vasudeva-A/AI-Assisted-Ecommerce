@@ -1,6 +1,5 @@
 from datetime import timedelta
 
-from django.conf import settings
 from django.db import transaction
 from django.db.models import Sum
 from django.db.models.functions import Coalesce
@@ -32,11 +31,14 @@ def create_return_request(
     if order.status != Order.Status.DELIVERED:
         raise ValidationError({"status": "Returns are only allowed for delivered orders."})
 
+    from apps.dashboard.settings_service import get_site_settings
+
+    return_window_days = get_site_settings().return_window_days
     delivered_at = get_delivered_at(order)
-    deadline = delivered_at + timedelta(days=settings.RETURN_WINDOW_DAYS)
+    deadline = delivered_at + timedelta(days=return_window_days)
     if timezone.now() > deadline:
         raise ValidationError(
-            {"status": f"Return window of {settings.RETURN_WINDOW_DAYS} days has expired."}
+            {"status": f"Return window of {return_window_days} days has expired."}
         )
 
     order_item = get_object_or_404(OrderItem, pk=order_item_id, order=order)

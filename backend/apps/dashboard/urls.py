@@ -12,6 +12,17 @@ from .catalog_views import (
     AdminVariantCreateView,
     AdminVariantDetailView,
 )
+from .control_views import (
+    AdminBannerDetailView,
+    AdminBannerListCreateView,
+    AdminCouponDetailView,
+    AdminCouponListCreateView,
+    AdminReviewDetailView,
+    AdminReviewListView,
+    AdminSiteSettingsView,
+    AdminUserDetailView,
+    AdminUserListView,
+)
 from .views import (
     AdminAuditLogListView,
     AdminOrderDetailView,
@@ -74,4 +85,25 @@ urlpatterns = [
         name="dashboard-return-detail",
     ),
     path("audit-logs/", AdminAuditLogListView.as_view(), name="dashboard-audit-logs"),
+    path("users/", AdminUserListView.as_view(), name="dashboard-users"),
+    path("users/<uuid:user_id>/", AdminUserDetailView.as_view(), name="dashboard-user-detail"),
+    path("coupons/", AdminCouponListCreateView.as_view(), name="dashboard-coupons"),
+    path(
+        "coupons/<uuid:coupon_id>/",
+        AdminCouponDetailView.as_view(),
+        name="dashboard-coupon-detail",
+    ),
+    path("reviews/", AdminReviewListView.as_view(), name="dashboard-reviews"),
+    path(
+        "reviews/<uuid:review_id>/",
+        AdminReviewDetailView.as_view(),
+        name="dashboard-review-detail",
+    ),
+    path("banners/", AdminBannerListCreateView.as_view(), name="dashboard-banners"),
+    path(
+        "banners/<uuid:banner_id>/",
+        AdminBannerDetailView.as_view(),
+        name="dashboard-banner-detail",
+    ),
+    path("settings/", AdminSiteSettingsView.as_view(), name="dashboard-settings"),
 ]

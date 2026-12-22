@@ -11,7 +11,6 @@ from rest_framework.exceptions import ValidationError
 from apps.accounts.models import Address
 from apps.cart.models import Cart, CartItem
 from apps.cart.services import (
-    FREE_SHIPPING_THRESHOLD,
     calculate_shipping_fee,
     get_cart_items_queryset,
 )
@@ -119,6 +118,9 @@ def calculate_checkout_totals(user, coupon_code: str = "") -> dict:
 
 
 def serialize_preview(totals: dict) -> dict:
+    from apps.cart.services import get_shipping_config
+
+    threshold, _fee = get_shipping_config()
     coupon = totals["coupon"]
     return {
         "subtotal": str(totals["subtotal"]),
@@ -126,7 +128,7 @@ def serialize_preview(totals: dict) -> dict:
         "shipping_fee": str(totals["shipping_fee"]),
         "tax_amount": str(totals["tax_amount"]),
         "total_amount": str(totals["total_amount"]),
-        "free_shipping_threshold": str(FREE_SHIPPING_THRESHOLD),
+        "free_shipping_threshold": str(threshold),
         "coupon_code": coupon.code if coupon else "",
         "item_count": sum(item.quantity for item in totals["items"]),
     }
