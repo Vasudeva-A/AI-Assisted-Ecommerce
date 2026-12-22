@@ -1,6 +1,10 @@
+import os
 import re
+import subprocess
+import sys
 from datetime import timedelta
 from unittest.mock import MagicMock, patch
+from urllib.parse import parse_qs, urlparse
 
 from django.conf import settings
 from django.core import mail
@@ -374,3 +378,65 @@ class GoogleOAuthTests(APITestCase):
         self.assertTrue(user.is_email_verified)
         self.assertEqual(user.google_sub, "google-sub-123")
         self.assertFalse(user.has_usable_password())
+
+    @override_settings(
+        FRONTEND_URL="http://localhost:5173",
+        GOOGLE_CLIENT_ID="cid",
+        GOOGLE_CLIENT_SECRET="csecret",
+        GOOGLE_REDIRECT_URI="http://localhost:5173/api/v1/auth/google/callback/",
+    )
+    def test_google_redirect_uri_and_email_links_use_frontend_url(self):
+        cfg = self.client.get(reverse("auth-config"))
+        self.assertEqual(
+            cfg.data["googleOAuthStartUrl"],
+            "http://localhost:5173/api/v1/auth/google/",
+        )
+
+        start = self.client.get(reverse("auth-google-start"))
+        redirect_uri = parse_qs(urlparse(start["Location"]).query)["redirect_uri"][0]
+        self.assertEqual(
+            redirect_uri,
+            f"{settings.FRONTEND_URL}/api/v1/auth/google/callback/",
+        )
+
+        csrf = self.client.get(reverse("auth-csrf")).data["csrfToken"]
+        user = User.objects.create_user(
+            email="links@example.com",
+            full_name="Links User",
+            password="StrongPassword!123",
+        )
+        mail.outbox.clear()
+        self.client.post(
+            reverse("auth-resend"),
+            {"email": user.email},
+            format="json",
+            HTTP_X_CSRFTOKEN=csrf,
+        )
+        self.client.post(
+            reverse("auth-password-forgot"),
+            {"email": user.email},
+            format="json",
+            HTTP_X_CSRFTOKEN=csrf,
+        )
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertIn(f"{settings.FRONTEND_URL}/verify-email?token=", mail.outbox[0].body)
+        self.assertIn(f"{settings.FRONTEND_URL}/reset-password?token=", mail.outbox[1].body)
+
+    def test_prod_settings_disable_console_email_backend(self):
+        env = os.environ.copy()
+        env["SECRET_KEY"] = "test-prod-secret-key"
+        env["EMAIL_BACKEND"] = "django.core.mail.backends.console.EmailBackend"
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "from config.settings import prod; print(prod.DEBUG, prod.EMAIL_BACKEND)",
+            ],
+            cwd=str(settings.BASE_DIR),
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        output = result.stdout.strip()
+        self.assertEqual(output, "False django.core.mail.backends.smtp.EmailBackend")
