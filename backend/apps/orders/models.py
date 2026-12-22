@@ -78,6 +78,7 @@ class Order(models.Model):
 
     class PaymentMethod(models.TextChoices):
         COD = "cod", "Cash on Delivery"
+        RAZORPAY = "razorpay", "Razorpay (Test Mode)"
 
     class PaymentStatus(models.TextChoices):
         PENDING = "pending", "Pending"
@@ -115,6 +116,7 @@ class Order(models.Model):
     tax_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
     total_amount = models.DecimalField(max_digits=10, decimal_places=2)
     tracking_number = models.CharField(max_length=64, blank=True)
+    payment_expires_at = models.DateTimeField(null=True, blank=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -183,3 +185,102 @@ class OrderStatusHistory(models.Model):
 
     def __str__(self) -> str:
         return f"{self.order_id}: {self.status}"
+
+
+class Payment(models.Model):
+    class Status(models.TextChoices):
+        CREATED = "created", "Created"
+        PAID = "paid", "Paid"
+        FAILED = "failed", "Failed"
+        REFUNDED = "refunded", "Refunded"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="payments")
+    provider = models.CharField(max_length=20, choices=Order.PaymentMethod.choices)
+    provider_order_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
+    provider_payment_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    currency = models.CharField(max_length=10, default="INR")
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.CREATED)
+    signature_verified = models.BooleanField(default=False)
+    refund_id = models.CharField(max_length=100, blank=True)
+    failure_reason = models.CharField(max_length=255, blank=True)
+    raw_meta = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "payments"
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["order", "status"], name="payments_order_status_idx"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.provider} {self.status} ({self.amount})"
+
+
+class ReturnRequest(models.Model):
+    class Status(models.TextChoices):
+        REQUESTED = "requested", "Requested"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+        REFUNDED = "refunded", "Refunded"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="return_requests")
+    order_item = models.ForeignKey(
+        OrderItem, on_delete=models.CASCADE, related_name="return_requests"
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="return_requests",
+    )
+    quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    reason = models.CharField(max_length=300)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.REQUESTED)
+    admin_note = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "return_requests"
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["user", "created_at"], name="returns_user_created_idx"),
+            models.Index(fields=["status", "created_at"], name="returns_status_created_idx"),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(quantity__gte=1),
+                name="return_qty_positive",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Return {self.quantity} x {self.order_item_id} ({self.status})"
+
+
+class ReturnStatusHistory(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    return_request = models.ForeignKey(
+        ReturnRequest, on_delete=models.CASCADE, related_name="status_history"
+    )
+    status = models.CharField(max_length=20, choices=ReturnRequest.Status.choices)
+    note = models.CharField(max_length=300, blank=True)
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="return_status_changes",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "return_status_history"
+        ordering = ["created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.return_request_id}: {self.status}"

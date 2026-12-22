@@ -1,6 +1,18 @@
 from django.contrib import admin
 
-from .models import Coupon, Order, OrderItem, OrderStatusHistory
+from .models import Coupon, Order, OrderItem, OrderStatusHistory, Payment, ReturnRequest
+
+
+@admin.register(Payment)
+class PaymentAdmin(admin.ModelAdmin):
+    list_display = ["order", "provider", "provider_order_id", "amount", "status", "refund_id"]
+    list_filter = ["provider", "status"]
+
+
+@admin.register(ReturnRequest)
+class ReturnRequestAdmin(admin.ModelAdmin):
+    list_display = ["order", "order_item", "user", "quantity", "status", "created_at"]
+    list_filter = ["status"]
 
 
 @admin.register(Coupon)
