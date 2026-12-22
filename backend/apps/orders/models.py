@@ -224,8 +224,13 @@ class ReturnRequest(models.Model):
     class Status(models.TextChoices):
         REQUESTED = "requested", "Requested"
         APPROVED = "approved", "Approved"
+        RECEIVED = "received", "Received"
         REJECTED = "rejected", "Rejected"
         REFUNDED = "refunded", "Refunded"
+
+    class Condition(models.TextChoices):
+        GOOD = "good", "Good"
+        DAMAGED = "damaged", "Damaged"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="return_requests")
@@ -240,6 +245,10 @@ class ReturnRequest(models.Model):
     quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
     reason = models.CharField(max_length=300)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.REQUESTED)
+    condition = models.CharField(max_length=16, choices=Condition.choices, blank=True)
+    restocked = models.BooleanField(default=False)
+    refund_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
+    refund_id = models.CharField(max_length=100, blank=True)
     admin_note = models.CharField(max_length=300, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

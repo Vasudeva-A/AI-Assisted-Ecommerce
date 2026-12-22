@@ -415,3 +415,43 @@ def mark_order_paid_once(
         return Order.objects.get(pk=payment.order_id), False
 
     return Order.objects.get(pk=payment.order_id), True
+
+
+def release_expired_orders_now() -> int:
+    from .services import cancel_user_order
+
+    now = timezone.now()
+    expired = list(
+        Order.objects.filter(
+            payment_method=Order.PaymentMethod.RAZORPAY,
+            status=Order.Status.PENDING,
+            payment_status__in=(Order.PaymentStatus.PENDING, Order.PaymentStatus.FAILED),
+            payment_expires_at__lte=now,
+        ).select_related("user")
+    )
+    released = 0
+    for order in expired:
+        try:
+            cancel_user_order(
+                order.user,
+                order.order_number,
+                reason="Payment window expired; stock reservation released.",
+            )
+            Payment.objects.filter(order=order, status=Payment.Status.CREATED).update(
+                status=Payment.Status.FAILED,
+                failure_reason="Payment timed out.",
+                updated_at=now,
+            )
+            released += 1
+        except Exception:
+            continue
+    return released
+
+
+def maybe_release_expired_orders(min_interval_seconds: int = 60) -> int:
+    from django.core.cache import cache
+
+    # Run at most once per interval per cache so no system scheduler is required.
+    if not cache.add("expired_orders_release_lock", "1", timeout=min_interval_seconds):
+        return 0
+    return release_expired_orders_now()

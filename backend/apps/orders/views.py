@@ -18,6 +18,7 @@ from .payments import (
     is_razorpay_enabled,
     mark_order_paid_once,
     mark_razorpay_payment_failed,
+    maybe_release_expired_orders,
     retry_razorpay_payment,
     verify_razorpay_payment_signature,
     verify_razorpay_webhook_signature,
@@ -55,6 +56,7 @@ class CheckoutConfigView(APIView):
     authentication_classes = []
 
     def get(self, _request):
+        maybe_release_expired_orders()
         try:
             razorpay_enabled = is_razorpay_enabled()
         except ImproperlyConfigured:
