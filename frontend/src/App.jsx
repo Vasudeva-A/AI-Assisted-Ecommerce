@@ -141,11 +141,46 @@ export default function App() {
                       <Route path="orders" element={<AdminOrdersPage />} />
                       <Route path="returns" element={<AdminReturnsPage />} />
                       <Route path="reviews" element={<AdminReviewsPage />} />
-                      <Route path="users" element={<AdminUsersPage />} />
-                      <Route path="coupons" element={<AdminCouponsPage />} />
-                      <Route path="banners" element={<AdminBannersPage />} />
-                      <Route path="settings" element={<AdminSettingsPage />} />
-                      <Route path="audit-logs" element={<AdminAuditLogsPage />} />
+                      <Route
+                        path="users"
+                        element={
+                          <AdminRoute adminOnly>
+                            <AdminUsersPage />
+                          </AdminRoute>
+                        }
+                      />
+                      <Route
+                        path="coupons"
+                        element={
+                          <AdminRoute adminOnly>
+                            <AdminCouponsPage />
+                          </AdminRoute>
+                        }
+                      />
+                      <Route
+                        path="banners"
+                        element={
+                          <AdminRoute adminOnly>
+                            <AdminBannersPage />
+                          </AdminRoute>
+                        }
+                      />
+                      <Route
+                        path="settings"
+                        element={
+                          <AdminRoute adminOnly>
+                            <AdminSettingsPage />
+                          </AdminRoute>
+                        }
+                      />
+                      <Route
+                        path="audit-logs"
+                        element={
+                          <AdminRoute adminOnly>
+                            <AdminAuditLogsPage />
+                          </AdminRoute>
+                        }
+                      />
                     </Route>
 
                     <Route element={<AuthLayout />}>

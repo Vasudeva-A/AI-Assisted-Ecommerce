@@ -5,7 +5,7 @@ import { Card } from "../components/Card";
 import { Spinner } from "../components/Spinner";
 import { useAuth } from "../hooks/useAuth";
 
-export function AdminRoute({ children }) {
+export function AdminRoute({ children, adminOnly = false }) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
@@ -15,7 +15,10 @@ export function AdminRoute({ children }) {
   if (!user) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
-  if (user.role !== "admin" && user.role !== "staff") {
+  const allowed = adminOnly
+    ? user.role === "admin"
+    : user.role === "admin" || user.role === "staff";
+  if (!allowed) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-4">
         <Card className="max-w-md space-y-4 text-center">
@@ -24,13 +27,15 @@ export function AdminRoute({ children }) {
           </div>
           <h1 className="text-xl font-semibold text-ink">Access denied</h1>
           <p className="text-sm text-ink-muted">
-            Admin or staff permissions are required to view this dashboard.
+            {adminOnly
+              ? "Admin permissions are required to view this page."
+              : "Admin or staff permissions are required to view this dashboard."}
           </p>
           <Link
-            to="/"
+            to={adminOnly ? "/admin" : "/"}
             className="inline-flex h-10 items-center justify-center rounded-lg bg-accent px-5 text-sm font-medium text-accent-ink hover:bg-accent-hover"
           >
-            Back to storefront
+            {adminOnly ? "Back to overview" : "Back to storefront"}
           </Link>
         </Card>
       </div>

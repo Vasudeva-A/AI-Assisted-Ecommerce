@@ -78,8 +78,8 @@ export function AdminLayout() {
         </div>
       </header>
 
-      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 lg:grid-cols-[220px_1fr] sm:px-6">
-        <aside>
+      <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 content-start gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[220px_1fr] lg:content-stretch">
+        <aside className="min-w-0">
           <nav
             className="flex flex-row gap-1 overflow-x-auto pb-1 lg:flex-col lg:pb-0"
             aria-label="Admin menu"

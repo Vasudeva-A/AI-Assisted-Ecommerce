@@ -13,8 +13,8 @@ const NAV_ITEMS = [
 export function AccountLayout() {
   const location = useLocation();
   return (
-    <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
-      <aside className="space-y-1">
+    <div className="grid grid-cols-1 content-start gap-6 lg:grid-cols-[240px_1fr]">
+      <aside className="min-w-0 space-y-1">
         <h1 className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-ink-subtle">
           Account
         </h1>
