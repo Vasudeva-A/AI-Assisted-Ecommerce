@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "apps.orders",
     "apps.reviews",
     "apps.dashboard",
+    "apps.agent",
 ]
 
 MIDDLEWARE = [
@@ -149,6 +150,8 @@ REST_FRAMEWORK = {
         "register": "10/hour",
         "password_reset": "5/minute",
         "resend_verification": "3/minute",
+        "agent_chat": "20/minute",
+        "agent_action": "20/minute",
     },
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
@@ -191,6 +194,16 @@ RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "").strip()
 RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET", "").strip()
 PAYMENT_RESERVATION_TTL_MINUTES = 30
 RETURN_WINDOW_DAYS = 14
+
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11435").strip()
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b").strip()
+OLLAMA_TIMEOUT_SECONDS = int(os.getenv("OLLAMA_TIMEOUT_SECONDS", "60"))
+OLLAMA_NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "4096"))
+OLLAMA_NUM_PREDICT = int(os.getenv("OLLAMA_NUM_PREDICT", "320"))
+AGENT_MAX_MESSAGE_LENGTH = 1000
+AGENT_MAX_HISTORY_MESSAGES = 8
+AGENT_MAX_TOOL_ROUNDS = 3
+AGENT_ACTION_TTL_MINUTES = 10
 
 EMAIL_VERIFICATION_TTL_HOURS = 24
 PASSWORD_RESET_TTL_MINUTES = 60

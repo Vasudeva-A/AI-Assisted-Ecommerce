@@ -21,6 +21,7 @@ urlpatterns = [
     path("api/v1/", include("apps.orders.urls")),
     path("api/v1/", include("apps.reviews.urls")),
     path("api/v1/dashboard/", include("apps.dashboard.urls")),
+    path("api/v1/agent/", include("apps.agent.urls")),
 ]
 
 if settings.DEBUG:
