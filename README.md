@@ -95,13 +95,29 @@ Push-Location .\backend
 Pop-Location
 ```
 
+## Scheduled Commands
+
+Release expired unpaid Razorpay orders (restores reserved stock and coupon usage):
+
+```powershell
+. .\scripts\env.ps1
+Push-Location .\backend
+.\.venv\Scripts\python.exe manage.py release_expired_orders
+Pop-Location
+```
+
+## Razorpay Test Mode
+
+Set `RAZORPAY_KEY_ID` (must start with `rzp_test_`), `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` in `.env` to enable online payment on `/checkout`. Live keys (`rzp_live_...`) are refused. When keys are empty, online payment is hidden and only Cash on Delivery is shown.
+
 ## Phase Status
 
 - Phase 0: Plan and local environment setup (complete)
 - Phase 1: Authentication and design base (complete)
 - Phase 2: Catalog (complete)
-- Phase 3A: Cart, wishlist, coupons, and COD checkout (complete, awaiting approval)
-- Phase 3B: Razorpay test mode, returns, invoice PDF, verified-buyer reviews (pending)
+- Phase 3A: Cart, wishlist, coupons, and COD checkout (complete)
+- Phase 3B: Razorpay test mode, returns, invoice PDF, verified-buyer reviews (complete, awaiting approval)
+- Phase 4: Admin dashboard (pending)
 - Phase 4: Admin dashboard (pending)
 - Phase 5: AI agent with Ollama (pending)
 - Phase 6: Design polish and animation (pending)
