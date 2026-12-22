@@ -1,8 +1,10 @@
-import { MapPin, User } from "lucide-react";
+import { Heart, MapPin, Package, User } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 
 const NAV_ITEMS = [
   { to: "/account", label: "Profile & Security", icon: User, end: true },
+  { to: "/account/orders", label: "Orders", icon: Package, end: false },
+  { to: "/account/wishlist", label: "Wishlist", icon: Heart, end: false },
   { to: "/account/addresses", label: "Addresses", icon: MapPin, end: false },
 ];
 
