@@ -12,8 +12,9 @@ import {
   Tag,
   Users,
 } from "lucide-react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
+import { PageTransition } from "../components/PageTransition";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { useAuth } from "../hooks/useAuth";
 
@@ -45,6 +46,7 @@ const NAV_ITEMS = [
 
 export function AdminLayout() {
   const { user } = useAuth();
+  const location = useLocation();
   const isAdmin = user?.role === "admin";
   const visibleItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
 
@@ -78,7 +80,10 @@ export function AdminLayout() {
 
       <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 lg:grid-cols-[220px_1fr] sm:px-6">
         <aside>
-          <nav className="flex flex-row gap-1 overflow-x-auto lg:flex-col" aria-label="Admin menu">
+          <nav
+            className="flex flex-row gap-1 overflow-x-auto pb-1 lg:flex-col lg:pb-0"
+            aria-label="Admin menu"
+          >
             {visibleItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -102,8 +107,10 @@ export function AdminLayout() {
           </nav>
         </aside>
 
-        <main className="min-w-0">
-          <Outlet />
+        <main className="min-w-0 pb-6">
+          <PageTransition key={location.pathname}>
+            <Outlet />
+          </PageTransition>
         </main>
       </div>
     </div>

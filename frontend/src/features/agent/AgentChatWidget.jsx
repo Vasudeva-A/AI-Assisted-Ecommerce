@@ -56,6 +56,9 @@ export function AgentChatWidget() {
 
   const endRef = useRef(null);
   const abortRef = useRef(null);
+  const toggleBtnRef = useRef(null);
+  const inputRef = useRef(null);
+  const wasOpenRef = useRef(false);
   const userId = user?.id ?? null;
 
   const loadWidgetData = useCallback(async () => {
@@ -86,8 +89,23 @@ export function AgentChatWidget() {
   useEffect(() => {
     if (open) {
       loadWidgetData();
+      inputRef.current?.focus();
+    } else if (wasOpenRef.current) {
+      toggleBtnRef.current?.focus();
     }
+    wasOpenRef.current = open;
   }, [open, userId, loadWidgetData]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   useEffect(() => {
     if (open) {
@@ -107,7 +125,7 @@ export function AgentChatWidget() {
 
     const maxLen = status.max_message_length || MAX_LENGTH_DEFAULT;
     if (text.length > maxLen) {
-      showToast(`Keep messages under ${maxLen} characters.`, "error");
+      showToast(`Keep messages under ${maxLen} characters.`, "danger");
       return;
     }
 
@@ -230,7 +248,7 @@ export function AgentChatWidget() {
       setActionsById({});
       showToast("Chat history cleared.", "info");
     } catch {
-      showToast("Could not clear chat history.", "error");
+      showToast("Could not clear chat history.", "danger");
     }
   };
 
@@ -244,7 +262,7 @@ export function AgentChatWidget() {
       }
       showToast(res.action.result_summary || "Action confirmed.", "success");
     } catch (err) {
-      showToast(err.message || "Could not confirm action.", "error");
+      showToast(err.message || "Could not confirm action.", "danger");
       await loadWidgetData();
     } finally {
       setBusyActionId(null);
@@ -258,7 +276,7 @@ export function AgentChatWidget() {
       setActionsById((prev) => ({ ...prev, [actionId]: res.action }));
       showToast("Action cancelled.", "info");
     } catch (err) {
-      showToast(err.message || "Could not cancel action.", "error");
+      showToast(err.message || "Could not cancel action.", "danger");
     } finally {
       setBusyActionId(null);
     }
@@ -269,10 +287,12 @@ export function AgentChatWidget() {
   return (
     <>
       <button
+        ref={toggleBtnRef}
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? "Close shopping assistant" : "Open shopping assistant"}
-        className="fixed bottom-4 right-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-accent px-4 text-sm font-medium text-white shadow-lg transition-transform hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 sm:bottom-6 sm:right-6"
+        aria-expanded={open}
+        className="fixed bottom-4 right-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-accent px-4 text-sm font-medium text-accent-ink shadow-lg transition-transform hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 sm:bottom-6 sm:right-6"
       >
         {open ? <X className="h-5 w-5" /> : <MessageSquare className="h-5 w-5" />}
         <span className="hidden sm:inline">{open ? "Close" : "Ask AI"}</span>
@@ -306,7 +326,7 @@ export function AgentChatWidget() {
                   onClick={handleClear}
                   disabled={streaming || !messages.length}
                   aria-label="Clear chat history"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface hover:text-danger disabled:opacity-40"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface hover:text-danger disabled:opacity-40"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -314,7 +334,7 @@ export function AgentChatWidget() {
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close assistant panel"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface hover:text-ink"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface hover:text-ink"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -322,7 +342,7 @@ export function AgentChatWidget() {
             </div>
 
             {!status.available && (
-              <div className="border-b border-warning/30 bg-warning/10 px-4 py-2 text-xs text-ink">
+              <div className="border-b border-warning/30 bg-warning-soft px-4 py-2 text-xs text-warning">
                 The local AI assistant appears offline. You can still browse and shop normally.
               </div>
             )}
@@ -363,7 +383,7 @@ export function AgentChatWidget() {
                       <div
                         className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-xs leading-relaxed ${
                           isUser
-                            ? "bg-accent text-white"
+                            ? "bg-accent text-accent-ink"
                             : "border border-line bg-surface-muted text-ink"
                         }`}
                       >
@@ -410,6 +430,7 @@ export function AgentChatWidget() {
             >
               <div className="flex items-end gap-2">
                 <textarea
+                  ref={inputRef}
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
                   onKeyDown={(event) => {
@@ -422,13 +443,13 @@ export function AgentChatWidget() {
                   maxLength={maxLen}
                   placeholder="Ask about products or orders..."
                   aria-label="Message shopping assistant"
-                  className="max-h-24 flex-1 resize-none rounded-xl border border-line bg-canvas px-3 py-2 text-xs text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
+                  className="max-h-24 min-h-10 flex-1 resize-none rounded-xl border border-line bg-canvas px-3 py-2.5 text-xs text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={streaming || !input.trim()}
                   aria-label="Send message"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-white transition-colors hover:bg-accent-hover disabled:opacity-40"
+                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-accent text-accent-ink transition-colors hover:bg-accent-hover disabled:opacity-40"
                 >
                   <Send className="h-4 w-4" />
                 </button>

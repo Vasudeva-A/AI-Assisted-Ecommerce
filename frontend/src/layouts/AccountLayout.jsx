@@ -1,5 +1,7 @@
 import { Heart, MapPin, Package, User } from "lucide-react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+
+import { PageTransition } from "../components/PageTransition";
 
 const NAV_ITEMS = [
   { to: "/account", label: "Profile & Security", icon: User, end: true },
@@ -9,6 +11,7 @@ const NAV_ITEMS = [
 ];
 
 export function AccountLayout() {
+  const location = useLocation();
   return (
     <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
       <aside className="space-y-1">
@@ -40,7 +43,9 @@ export function AccountLayout() {
       </aside>
 
       <div className="min-w-0">
-        <Outlet />
+        <PageTransition key={location.pathname}>
+          <Outlet />
+        </PageTransition>
       </div>
     </div>
   );
