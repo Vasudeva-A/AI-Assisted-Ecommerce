@@ -1,0 +1,51 @@
+from django.urls import path
+
+from .views import (
+    AddressDetailView,
+    AddressListCreateView,
+    AddressSetDefaultView,
+    AuthConfigView,
+    ChangePasswordView,
+    CsrfCookieView,
+    DeactivateAccountView,
+    ForgotPasswordView,
+    GoogleOAuthCallbackView,
+    GoogleOAuthStartView,
+    LoginView,
+    LogoutView,
+    ProfileView,
+    RefreshTokenView,
+    RegisterView,
+    ResendVerificationView,
+    ResetPasswordView,
+    VerifyEmailView,
+)
+
+urlpatterns = [
+    path("auth/csrf/", CsrfCookieView.as_view(), name="auth-csrf"),
+    path("auth/config/", AuthConfigView.as_view(), name="auth-config"),
+    path("auth/register/", RegisterView.as_view(), name="auth-register"),
+    path("auth/verify-email/", VerifyEmailView.as_view(), name="auth-verify-email"),
+    path("auth/resend-verification/", ResendVerificationView.as_view(), name="auth-resend"),
+    path("auth/login/", LoginView.as_view(), name="auth-login"),
+    path("auth/logout/", LogoutView.as_view(), name="auth-logout"),
+    path("auth/refresh/", RefreshTokenView.as_view(), name="auth-refresh"),
+    path("auth/password/forgot/", ForgotPasswordView.as_view(), name="auth-password-forgot"),
+    path("auth/password/reset/", ResetPasswordView.as_view(), name="auth-password-reset"),
+    path("auth/password/change/", ChangePasswordView.as_view(), name="auth-password-change"),
+    path("auth/google/", GoogleOAuthStartView.as_view(), name="auth-google-start"),
+    path("auth/google/callback/", GoogleOAuthCallbackView.as_view(), name="auth-google-callback"),
+    path("account/profile/", ProfileView.as_view(), name="account-profile"),
+    path("account/deactivate/", DeactivateAccountView.as_view(), name="account-deactivate"),
+    path("account/addresses/", AddressListCreateView.as_view(), name="account-address-list"),
+    path(
+        "account/addresses/<uuid:address_id>/",
+        AddressDetailView.as_view(),
+        name="account-address-detail",
+    ),
+    path(
+        "account/addresses/<uuid:address_id>/set-default/",
+        AddressSetDefaultView.as_view(),
+        name="account-address-default",
+    ),
+]
