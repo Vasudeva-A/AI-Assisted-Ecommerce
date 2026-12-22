@@ -184,7 +184,8 @@ export function ProductDetailPage() {
               <img
                 src={activeImage.url}
                 alt={activeImage.alt_text || product.name}
-                className="h-full w-full object-cover"
+                decoding="async"
+                className="h-full w-full object-cover dark:brightness-90"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-ink-subtle">
@@ -207,7 +208,9 @@ export function ProductDetailPage() {
                   <img
                     src={image.url}
                     alt={image.alt_text || `${product.name} thumbnail ${idx + 1}`}
-                    className="h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover dark:brightness-90"
                   />
                 </button>
               ))}
@@ -251,8 +254,9 @@ export function ProductDetailPage() {
                     <button
                       key={color}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => handleSelectColor(color)}
-                      className={`rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                      className={`min-h-10 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
                         active
                           ? "border-accent bg-accent-soft text-accent"
                           : "border-line-strong bg-surface text-ink hover:bg-surface-muted"
@@ -279,8 +283,9 @@ export function ProductDetailPage() {
                     <button
                       key={size}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => handleSelectSize(size)}
-                      className={`rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                      className={`min-h-10 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
                         active
                           ? "border-accent bg-accent-soft text-accent"
                           : "border-line-strong bg-surface text-ink hover:bg-surface-muted"
@@ -319,7 +324,7 @@ export function ProductDetailPage() {
                       type="button"
                       aria-label="Decrease quantity"
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="px-3 text-base text-ink-muted hover:text-ink cursor-pointer"
+                      className="inline-flex h-full w-10 items-center justify-center text-base text-ink-muted hover:text-ink cursor-pointer"
                     >
                       -
                     </button>
@@ -330,7 +335,7 @@ export function ProductDetailPage() {
                       type="button"
                       aria-label="Increase quantity"
                       onClick={() => setQuantity((q) => Math.min(selectedVariant.stock_qty, q + 1))}
-                      className="px-3 text-base text-ink-muted hover:text-ink cursor-pointer"
+                      className="inline-flex h-full w-10 items-center justify-center text-base text-ink-muted hover:text-ink cursor-pointer"
                     >
                       +
                     </button>

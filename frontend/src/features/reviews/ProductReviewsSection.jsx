@@ -126,7 +126,11 @@ export function ProductReviewsSection({ slug }) {
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
         <Card className="h-fit space-y-4 p-5">
           <div className="space-y-1">
-            <p className="text-3xl font-semibold text-ink">{total > 0 ? avg.toFixed(1) : "—"}</p>
+            {total > 0 ? (
+              <p className="text-3xl font-semibold text-ink">{avg.toFixed(1)}</p>
+            ) : (
+              <p className="text-lg font-semibold text-ink">No ratings yet</p>
+            )}
             <StarRow value={avg} size="md" />
             <p className="text-xs text-ink-subtle">
               Based on {total} review{total === 1 ? "" : "s"}

@@ -66,7 +66,7 @@ export function ResetPasswordPage() {
           <Alert variant="success">Your password has been updated. Please sign in.</Alert>
           <Link
             to="/login"
-            className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-white hover:bg-accent-hover"
+            className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-ink hover:bg-accent-hover"
           >
             Go to sign in
           </Link>

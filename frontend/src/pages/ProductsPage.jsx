@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "framer-motion";
 import { PackageSearch, Search, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -127,6 +128,16 @@ export function ProductsPage() {
     };
   }, [filters]);
 
+  // Close mobile filters drawer with Escape.
+  useEffect(() => {
+    if (!mobileFiltersOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setMobileFiltersOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileFiltersOpen]);
+
   const hasActiveFilters = Boolean(
     filters.q ||
     filters.category ||
@@ -208,31 +219,47 @@ export function ProductsPage() {
           </Card>
         </aside>
 
-        {mobileFiltersOpen && (
-          <div
-            className="fixed inset-0 z-50 flex bg-black/50 lg:hidden"
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="ml-auto h-full w-full max-w-xs overflow-y-auto bg-surface p-5 shadow-xl">
-              <ProductFilters
-                categories={categories}
-                brands={brands}
-                filters={filters}
-                onChange={(patch) => updateParams(patch)}
-                onClear={handleClearFilters}
-                hasActiveFilters={hasActiveFilters}
-                onCloseMobile={() => setMobileFiltersOpen(false)}
-              />
-            </div>
-          </div>
-        )}
+        <AnimatePresence>
+          {mobileFiltersOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              onClick={(event) => {
+                if (event.target === event.currentTarget) setMobileFiltersOpen(false);
+              }}
+              className="fixed inset-0 z-50 flex bg-black/50 lg:hidden"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Filter products"
+            >
+              <motion.div
+                initial={{ x: "100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: "100%" }}
+                transition={{ duration: 0.2 }}
+                className="ml-auto h-full w-full max-w-xs overflow-y-auto bg-surface p-5 shadow-xl"
+              >
+                <ProductFilters
+                  categories={categories}
+                  brands={brands}
+                  filters={filters}
+                  onChange={(patch) => updateParams(patch)}
+                  onClear={handleClearFilters}
+                  hasActiveFilters={hasActiveFilters}
+                  onCloseMobile={() => setMobileFiltersOpen(false)}
+                />
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="min-w-0 space-y-6">
           {error && <Alert variant="danger">{error}</Alert>}
 
           {loading ? (
-            <ProductGridSkeleton count={8} />
+            <ProductGridSkeleton count={6} columns={3} />
           ) : products.length === 0 ? (
             <EmptyState
               icon={PackageSearch}

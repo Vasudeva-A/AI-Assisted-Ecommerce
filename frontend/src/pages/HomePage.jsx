@@ -54,7 +54,7 @@ export function HomePage() {
           <div className="flex flex-wrap gap-3 pt-2">
             <Link
               to="/products"
-              className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink transition-colors hover:bg-accent-hover"
             >
               <span>Shop catalog</span>
               <ArrowRight className="h-4 w-4" />
@@ -109,7 +109,10 @@ export function HomePage() {
             <h2 className="text-xl font-semibold tracking-tight text-ink">Shop by category</h2>
             <p className="text-sm text-ink-muted">Curated departments across the store.</p>
           </div>
-          <Link to="/products" className="text-sm font-medium text-accent hover:underline">
+          <Link
+            to="/products"
+            className="inline-flex min-h-9 items-center text-sm font-medium text-accent hover:underline"
+          >
             View all
           </Link>
         </div>
@@ -134,7 +137,8 @@ export function HomePage() {
                       src={category.image_url}
                       alt={category.name}
                       loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] dark:brightness-90"
                     />
                   )}
                 </div>
@@ -158,7 +162,7 @@ export function HomePage() {
           </div>
           <Link
             to="/products?sort=featured"
-            className="text-sm font-medium text-accent hover:underline"
+            className="inline-flex min-h-9 items-center text-sm font-medium text-accent hover:underline"
           >
             Browse featured
           </Link>
@@ -190,7 +194,7 @@ export function HomePage() {
             </div>
             <Link
               to="/products?sort=newest"
-              className="text-sm font-medium text-accent hover:underline"
+              className="inline-flex min-h-9 items-center text-sm font-medium text-accent hover:underline"
             >
               See latest
             </Link>

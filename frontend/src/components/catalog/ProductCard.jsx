@@ -21,6 +21,7 @@ export function ProductCard({ product, index = 0 }) {
     >
       <Link
         to={`/products/${product.slug}`}
+        aria-label={`${product.name}, ${priceLabel}`}
         className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-all hover:border-line-strong hover:shadow-sm"
       >
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface-muted">
@@ -29,7 +30,8 @@ export function ProductCard({ product, index = 0 }) {
               src={product.primary_image_url}
               alt={product.name}
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              decoding="async"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] dark:brightness-90"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-ink-subtle">
