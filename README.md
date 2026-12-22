@@ -110,14 +110,26 @@ Pop-Location
 
 Set `RAZORPAY_KEY_ID` (must start with `rzp_test_`), `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` in `.env` to enable online payment on `/checkout`. Live keys (`rzp_live_...`) are refused. When keys are empty, online payment is hidden and only Cash on Delivery is shown.
 
+## Create First Admin Account
+
+No password is hardcoded. Set `ADMIN_EMAIL` / `ADMIN_PASSWORD` or follow the interactive prompt:
+
+```powershell
+. .\scripts\env.ps1
+Push-Location .\backend
+.\.venv\Scripts\python.exe manage.py create_admin
+Pop-Location
+```
+
 ## Phase Status
 
 - Phase 0: Plan and local environment setup (complete)
 - Phase 1: Authentication and design base (complete)
 - Phase 2: Catalog (complete)
 - Phase 3A: Cart, wishlist, coupons, and COD checkout (complete)
-- Phase 3B: Razorpay test mode, returns, invoice PDF, verified-buyer reviews (complete, awaiting approval)
-- Phase 4: Admin dashboard (pending)
+- Phase 3B: Razorpay test mode, returns, invoice PDF, verified-buyer reviews (complete)
+- Phase 4A: Admin dashboard operations (complete, awaiting approval)
+- Phase 4B: Admin users, roles, coupons, reviews, banners, and settings (pending)
 - Phase 4: Admin dashboard (pending)
 - Phase 5: AI agent with Ollama (pending)
 - Phase 6: Design polish and animation (pending)
