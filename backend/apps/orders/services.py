@@ -269,7 +269,12 @@ def get_user_orders_queryset(user):
 
 def get_user_order_detail(user, order_number: str) -> Order:
     return get_object_or_404(
-        Order.objects.filter(user=user).prefetch_related("items", "status_history"),
+        Order.objects.filter(user=user).prefetch_related(
+            "items",
+            "status_history",
+            "payments",
+            "return_requests__status_history",
+        ),
         order_number=order_number,
     )
 
@@ -311,5 +316,21 @@ def cancel_user_order(user, order_number: str, reason: str = "") -> Order:
             note=note[:255],
             changed_by=user,
         )
+
+    if order.payment_method == Order.PaymentMethod.RAZORPAY:
+        from .models import Payment
+        from .payments import process_refund_for_payment
+
+        paid_payment = Payment.objects.filter(
+            order=order,
+            status=Payment.Status.PAID,
+            refund_id="",
+        ).first()
+        if paid_payment is not None:
+            process_refund_for_payment(
+                paid_payment,
+                note="Order cancelled; automatic test refund",
+                changed_by=user,
+            )
 
     return get_user_order_detail(user, order_number)
