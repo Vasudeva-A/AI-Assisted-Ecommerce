@@ -166,7 +166,11 @@ def _tool_search_products(args: dict, *, user, session, request):
         }
         for c in cards
     ]
-    return {"count": len(model_items), "products": model_items}, {"products": cards}, None
+    return (
+        {"count": len(model_items), "products": model_items},
+        {"products": cards} if cards else {},
+        None,
+    )
 
 
 def _find_visible_product(slug_or_query: str):

@@ -10,6 +10,13 @@ from django.utils import timezone
 from .actions import serialize_pending_action
 from .models import ChatMessage, ChatSession, PendingAction
 from .ollama_client import OllamaUnavailableError, stream_chat_round
+from .routing import (
+    detect_direct_intent,
+    extract_search_query,
+    format_tool_reply,
+    is_factual_question,
+    parse_price_filters,
+)
 from .tools import TOOL_REGISTRY, dispatch_tool, get_tool_schemas_for_user
 
 AGENT_GUEST_COOKIE = "agent_guest_token"
@@ -199,6 +206,55 @@ def _merge_cards(collected: dict, new_cards: dict) -> None:
                 seen.add(item["code"])
 
 
+def _apply_price_overrides(
+    tool_name: str, raw_args: dict, price_filters: dict[str, str], user_text: str
+) -> dict:
+    if tool_name != "search_products":
+        return raw_args
+    updated = dict(raw_args)
+    # Always trust deterministic Python price parsing over the small model's arguments.
+    updated.pop("min_price", None)
+    updated.pop("max_price", None)
+    if price_filters:
+        updated.update(price_filters)
+        cleaned_query = extract_search_query(user_text)
+        if cleaned_query:
+            updated["query"] = cleaned_query
+        elif updated.get("query"):
+            recleaned = extract_search_query(str(updated["query"]))
+            if recleaned:
+                updated["query"] = recleaned
+            else:
+                updated.pop("query", None)
+    return updated
+
+
+def _run_tool_call(
+    tool_name: str,
+    raw_args: dict,
+    *,
+    request,
+    session: ChatSession,
+    price_filters: dict[str, str],
+    user_text: str,
+) -> tuple[str, dict, dict, dict | None, dict]:
+    effective_args = _apply_price_overrides(tool_name, raw_args, price_filters, user_text)
+    result_payload, cards, proposal = dispatch_tool(
+        tool_name,
+        effective_args,
+        user=request.user,
+        session=session,
+        request=request,
+    )
+    reply_piece = format_tool_reply(
+        tool_name,
+        result_payload,
+        tool_args=effective_args,
+        price_filters=price_filters if tool_name == "search_products" and price_filters else None,
+    )
+    return reply_piece, result_payload, cards, proposal, effective_args
+
+
 def stream_agent_reply(request, session: ChatSession, user_text: str) -> Generator[str, None, None]:
     started_at = time.monotonic()
     first_token_ms = None
@@ -214,95 +270,123 @@ def stream_agent_reply(request, session: ChatSession, user_text: str) -> Generat
         {"session_id": str(session.id), "user_message_id": str(user_msg.id)},
     )
 
-    ollama_messages = _build_recent_messages(session, request.user)
-    tools = get_tool_schemas_for_user(request.user)
-    max_rounds = int(getattr(settings, "AGENT_MAX_TOOL_ROUNDS", 3))
-
+    price_filters = parse_price_filters(user_text)
+    direct_intent = detect_direct_intent(user_text)
     collected_cards: dict = {}
     action_proposals: list[dict] = []
     tools_used: list[str] = []
     final_text_parts: list[str] = []
     fallback_used = False
 
-    try:
-        for round_index in range(max_rounds + 1):
-            round_tools = tools if round_index < max_rounds else None
+    if direct_intent is not None:
+        tool_name, tool_args = direct_intent
+        entry = TOOL_REGISTRY.get(tool_name)
+        label = entry["label"] if entry else "Checking store data"
+        yield _sse_event("status", {"message": label})
+
+        reply_piece, _payload, cards, proposal, _eff_args = _run_tool_call(
+            tool_name,
+            tool_args,
+            request=request,
+            session=session,
+            price_filters=price_filters,
+            user_text=user_text,
+        )
+        tools_used.append(tool_name)
+        if cards:
+            _merge_cards(collected_cards, cards)
+            yield _sse_event("cards", cards)
+        if proposal:
+            action_proposals.append(proposal)
+            yield _sse_event("action_proposal", proposal)
+
+        final_text_parts.append(reply_piece)
+        first_token_ms = int((time.monotonic() - started_at) * 1000)
+        yield _sse_event("token", {"text": reply_piece})
+    else:
+        ollama_messages = _build_recent_messages(session, request.user)
+        tools = get_tool_schemas_for_user(request.user)
+        factual = is_factual_question(user_text)
+
+        try:
             round_tool_calls: list[dict] = []
             round_content_parts: list[str] = []
 
-            for chunk in stream_chat_round(ollama_messages, tools=round_tools):
+            for chunk in stream_chat_round(ollama_messages, tools=tools):
                 message = chunk.get("message") or {}
                 delta = message.get("content") or ""
                 if message.get("tool_calls"):
                     round_tool_calls.extend(message["tool_calls"])
                 if delta and not round_tool_calls:
-                    if first_token_ms is None:
-                        first_token_ms = int((time.monotonic() - started_at) * 1000)
                     round_content_parts.append(delta)
-                    yield _sse_event("token", {"text": delta})
+                    # Hold prose until we know no tool was called so facts never come from LLM.
+                    if not factual:
+                        if first_token_ms is None:
+                            first_token_ms = int((time.monotonic() - started_at) * 1000)
+                        yield _sse_event("token", {"text": delta})
 
-            if not round_tool_calls:
-                final_text_parts.extend(round_content_parts)
-                break
+            if round_tool_calls:
+                template_replies = []
+                for call in round_tool_calls:
+                    fn = call.get("function") or {}
+                    tool_name = str(fn.get("name") or "").strip()
+                    raw_args = fn.get("arguments") or {}
+                    if isinstance(raw_args, str):
+                        try:
+                            raw_args = json.loads(raw_args)
+                        except json.JSONDecodeError:
+                            raw_args = {}
 
-            ollama_messages.append(
-                {
-                    "role": "assistant",
-                    "content": "".join(round_content_parts),
-                    "tool_calls": round_tool_calls,
-                }
-            )
-            for call in round_tool_calls:
-                fn = call.get("function") or {}
-                tool_name = str(fn.get("name") or "").strip()
-                raw_args = fn.get("arguments") or {}
-                if isinstance(raw_args, str):
-                    try:
-                        raw_args = json.loads(raw_args)
-                    except json.JSONDecodeError:
-                        raw_args = {}
+                    entry = TOOL_REGISTRY.get(tool_name)
+                    label = entry["label"] if entry else "Checking store data"
+                    yield _sse_event("status", {"message": label})
 
-                entry = TOOL_REGISTRY.get(tool_name)
-                label = entry["label"] if entry else "Checking store data"
-                yield _sse_event("status", {"message": label})
+                    reply_piece, _payload, cards, proposal, _eff_args = _run_tool_call(
+                        tool_name,
+                        raw_args,
+                        request=request,
+                        session=session,
+                        price_filters=price_filters,
+                        user_text=user_text,
+                    )
+                    tools_used.append(tool_name)
+                    if cards:
+                        _merge_cards(collected_cards, cards)
+                        yield _sse_event("cards", cards)
+                    if proposal:
+                        action_proposals.append(proposal)
+                        yield _sse_event("action_proposal", proposal)
+                    template_replies.append(reply_piece)
 
-                result_payload, cards, proposal = dispatch_tool(
-                    tool_name,
-                    raw_args,
-                    user=request.user,
-                    session=session,
-                    request=request,
+                # Always emit fixed template text from tool results, never model-restated numbers.
+                combined = "\n\n".join(template_replies)
+                final_text_parts.append(combined)
+                if first_token_ms is None:
+                    first_token_ms = int((time.monotonic() - started_at) * 1000)
+                yield _sse_event("token", {"text": combined})
+            elif factual:
+                unknown_msg = (
+                    "I do not know that from the store data. Please ask about a specific "
+                    "product, price range, policy, order, cart, wishlist, or coupon."
                 )
-                tools_used.append(tool_name)
-                if cards:
-                    _merge_cards(collected_cards, cards)
-                    yield _sse_event("cards", cards)
-                if proposal:
-                    action_proposals.append(proposal)
-                    yield _sse_event("action_proposal", proposal)
-
-                ollama_messages.append(
-                    {
-                        "role": "tool",
-                        "content": json.dumps(result_payload, ensure_ascii=False),
-                    }
-                )
-    except OllamaUnavailableError as exc:
-        fallback_used = True
-        fallback_text = str(exc)
-        if not final_text_parts:
-            final_text_parts.append(fallback_text)
-            if first_token_ms is None:
+                final_text_parts.append(unknown_msg)
                 first_token_ms = int((time.monotonic() - started_at) * 1000)
-            yield _sse_event("token", {"text": fallback_text})
-        yield _sse_event("error", {"message": fallback_text})
+                yield _sse_event("token", {"text": unknown_msg})
+            else:
+                final_text_parts.extend(round_content_parts)
+        except OllamaUnavailableError as exc:
+            fallback_used = True
+            fallback_text = str(exc)
+            if not final_text_parts:
+                final_text_parts.append(fallback_text)
+                if first_token_ms is None:
+                    first_token_ms = int((time.monotonic() - started_at) * 1000)
+                yield _sse_event("token", {"text": fallback_text})
+            yield _sse_event("error", {"message": fallback_text})
 
     final_text = "".join(final_text_parts).strip()
     if not final_text:
-        if collected_cards or action_proposals:
-            final_text = "Here is what I found for you."
-        else:
-            final_text = "I could not complete that request right now. Please try again."
+        final_text = "I could not complete that request right now. Please try again."
         if first_token_ms is None:
             first_token_ms = int((time.monotonic() - started_at) * 1000)
         yield _sse_event("token", {"text": final_text})
