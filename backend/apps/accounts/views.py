@@ -10,6 +10,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.cart.services import CART_COOKIE_NAME, clear_cart_cookie, merge_guest_cart_into_user
+
 from .authentication import enforce_csrf
 from .models import Address
 from .serializers import (
@@ -85,6 +87,8 @@ class RegisterView(APIView):
             full_name=serializer.validated_data["full_name"],
             password=serializer.validated_data["password"],
         )
+        guest_token = request.COOKIES.get(CART_COOKIE_NAME)
+        merge_guest_cart_into_user(guest_token, user)
         response = Response(
             {
                 "user": UserSerializer(user, context={"request": request}).data,
@@ -93,6 +97,8 @@ class RegisterView(APIView):
             status=status.HTTP_201_CREATED,
         )
         set_auth_cookies(response, access_token, refresh_token)
+        if guest_token:
+            clear_cart_cookie(response)
         return response
 
 
@@ -145,8 +151,12 @@ class LoginView(APIView):
             )
         except AuthenticationFailed as exc:
             return Response({"detail": str(exc.detail)}, status=status.HTTP_401_UNAUTHORIZED)
+        guest_token = request.COOKIES.get(CART_COOKIE_NAME)
+        merge_guest_cart_into_user(guest_token, user)
         response = Response({"user": UserSerializer(user, context={"request": request}).data})
         set_auth_cookies(response, access_token, refresh_token)
+        if guest_token:
+            clear_cart_cookie(response)
         return response
 
 
@@ -272,15 +282,19 @@ class GoogleOAuthCallbackView(APIView):
 
         try:
             profile = exchange_google_code(code)
-            _user, access_token, refresh_token = authenticate_google_profile(profile)
+            user, access_token, refresh_token = authenticate_google_profile(profile)
         except (AuthenticationFailed, PermissionDenied):
             response = redirect(error_redirect)
             response.delete_cookie(settings.OAUTH_STATE_COOKIE, path="/api/v1/auth/google/")
             return response
 
+        guest_token = request.COOKIES.get(CART_COOKIE_NAME)
+        merge_guest_cart_into_user(guest_token, user)
         response = redirect(f"{settings.FRONTEND_URL}/account")
         response.delete_cookie(settings.OAUTH_STATE_COOKIE, path="/api/v1/auth/google/")
         set_auth_cookies(response, access_token, refresh_token)
+        if guest_token:
+            clear_cart_cookie(response)
         return response
 
 
