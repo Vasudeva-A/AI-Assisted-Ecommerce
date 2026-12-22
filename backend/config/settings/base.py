@@ -57,6 +57,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "config.middleware.SecurityHeadersMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -152,10 +153,13 @@ REST_FRAMEWORK = {
         "resend_verification": "3/minute",
         "agent_chat": "20/minute",
         "agent_action": "20/minute",
+        "checkout": "30/minute",
+        "review_write": "15/minute",
     },
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
     ],
+    "EXCEPTION_HANDLER": "config.exceptions.safe_exception_handler",
 }
 
 SIMPLE_JWT = {

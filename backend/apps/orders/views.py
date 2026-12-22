@@ -9,6 +9,7 @@ from rest_framework import status
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from .invoice import build_invoice_pdf
@@ -82,6 +83,8 @@ class CheckoutPreviewView(APIView):
 
 class PlaceOrderView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "checkout"
 
     def post(self, request):
         serializer = PlaceOrderSerializer(data=request.data)
@@ -118,6 +121,8 @@ class PlaceOrderView(APIView):
 
 class RazorpayVerifyView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "checkout"
 
     def post(self, request):
         serializer = RazorpayVerifySerializer(data=request.data)
