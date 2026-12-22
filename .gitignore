@@ -1,0 +1,47 @@
+# Local runtimes, data, and caches
+tools/
+.cache/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Django media, static output, and local SQLite files
+backend/media/
+backend/staticfiles/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Node and Vite
+node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+.eslintcache
+
+# Logs and runtime PID files
+logs/
+*.log
+*.pid
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
