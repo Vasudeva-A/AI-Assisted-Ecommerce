@@ -1,6 +1,17 @@
 from django.contrib import admin
 
-from .models import AuditLog
+from .models import AuditLog, Banner, SiteSetting
+
+
+@admin.register(Banner)
+class BannerAdmin(admin.ModelAdmin):
+    list_display = ["title", "sort_order", "is_active", "starts_at", "expires_at"]
+    list_filter = ["is_active"]
+
+
+@admin.register(SiteSetting)
+class SiteSettingAdmin(admin.ModelAdmin):
+    list_display = ["store_name", "shipping_fee", "free_shipping_threshold", "return_window_days"]
 
 
 @admin.register(AuditLog)

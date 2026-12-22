@@ -26,6 +26,7 @@ class Review(models.Model):
     comment = models.TextField(max_length=2000)
     is_verified_purchase = models.BooleanField(default=True)
     is_approved = models.BooleanField(default=True)
+    moderation_reason = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
