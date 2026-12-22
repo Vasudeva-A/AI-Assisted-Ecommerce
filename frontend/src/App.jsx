@@ -12,11 +12,16 @@ import { AuthLayout } from "./layouts/AuthLayout";
 import { StorefrontLayout } from "./layouts/StorefrontLayout";
 import { AddressesPage } from "./pages/AddressesPage";
 import { AdminAuditLogsPage } from "./pages/admin/AdminAuditLogsPage";
+import { AdminBannersPage } from "./pages/admin/AdminBannersPage";
 import { AdminCategoriesPage } from "./pages/admin/AdminCategoriesPage";
+import { AdminCouponsPage } from "./pages/admin/AdminCouponsPage";
 import { AdminOrdersPage } from "./pages/admin/AdminOrdersPage";
 import { AdminOverviewPage } from "./pages/admin/AdminOverviewPage";
 import { AdminProductsPage } from "./pages/admin/AdminProductsPage";
 import { AdminReturnsPage } from "./pages/admin/AdminReturnsPage";
+import { AdminReviewsPage } from "./pages/admin/AdminReviewsPage";
+import { AdminSettingsPage } from "./pages/admin/AdminSettingsPage";
+import { AdminUsersPage } from "./pages/admin/AdminUsersPage";
 import { CartPage } from "./pages/CartPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
@@ -88,6 +93,11 @@ export default function App() {
                     <Route path="categories" element={<AdminCategoriesPage />} />
                     <Route path="orders" element={<AdminOrdersPage />} />
                     <Route path="returns" element={<AdminReturnsPage />} />
+                    <Route path="reviews" element={<AdminReviewsPage />} />
+                    <Route path="users" element={<AdminUsersPage />} />
+                    <Route path="coupons" element={<AdminCouponsPage />} />
+                    <Route path="banners" element={<AdminBannersPage />} />
+                    <Route path="settings" element={<AdminSettingsPage />} />
                     <Route path="audit-logs" element={<AdminAuditLogsPage />} />
                   </Route>
 

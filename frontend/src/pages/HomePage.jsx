@@ -71,6 +71,38 @@ export function HomePage() {
 
       {error && <Alert variant="danger">{error}</Alert>}
 
+      {!loading && data?.banners?.length > 0 && (
+        <section className="grid gap-4 md:grid-cols-2">
+          {data.banners.map((banner) => {
+            const isExternal = /^https?:\/\//i.test(banner.link_url || "");
+            const cardBody = (
+              <div className="group relative overflow-hidden rounded-2xl border border-line bg-surface">
+                <img
+                  src={banner.image_url}
+                  alt={banner.title}
+                  loading="lazy"
+                  className="h-52 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+                <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/70 via-black/20 to-transparent p-5 text-white">
+                  <h2 className="text-lg font-semibold">{banner.title}</h2>
+                  {banner.subtitle && <p className="text-sm text-white/85">{banner.subtitle}</p>}
+                </div>
+              </div>
+            );
+            if (!banner.link_url) return <div key={banner.id}>{cardBody}</div>;
+            return isExternal ? (
+              <a key={banner.id} href={banner.link_url} rel="noopener noreferrer" className="block">
+                {cardBody}
+              </a>
+            ) : (
+              <Link key={banner.id} to={banner.link_url} className="block">
+                {cardBody}
+              </Link>
+            );
+          })}
+        </section>
+      )}
+
       <section className="space-y-5">
         <div className="flex items-end justify-between gap-4">
           <div>

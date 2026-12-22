@@ -54,4 +54,25 @@ export const adminApi = {
   listAuditLogs: (params = {}) => apiRequest(`/dashboard/audit-logs/${buildQueryString(params)}`),
   getAuditLogsCsvUrl: (params = {}) =>
     `${API_BASE}/dashboard/audit-logs/${buildQueryString({ ...params, export: "csv" })}`,
+
+  listUsers: (params = {}) => apiRequest(`/dashboard/users/${buildQueryString(params)}`),
+  updateUser: (id, data) => apiRequest(`/dashboard/users/${id}/`, { method: "PATCH", body: data }),
+
+  listCoupons: (params = {}) => apiRequest(`/dashboard/coupons/${buildQueryString(params)}`),
+  createCoupon: (data) => apiRequest("/dashboard/coupons/", { method: "POST", body: data }),
+  updateCoupon: (id, data) =>
+    apiRequest(`/dashboard/coupons/${id}/`, { method: "PATCH", body: data }),
+
+  listReviews: (params = {}) => apiRequest(`/dashboard/reviews/${buildQueryString(params)}`),
+  moderateReview: (id, data) =>
+    apiRequest(`/dashboard/reviews/${id}/`, { method: "PATCH", body: data }),
+
+  listBanners: () => apiRequest("/dashboard/banners/"),
+  createBanner: (formData) => apiRequest("/dashboard/banners/", { method: "POST", body: formData }),
+  updateBanner: (id, data) =>
+    apiRequest(`/dashboard/banners/${id}/`, { method: "PATCH", body: data }),
+  deleteBanner: (id) => apiRequest(`/dashboard/banners/${id}/`, { method: "DELETE" }),
+
+  getSettings: () => apiRequest("/dashboard/settings/"),
+  updateSettings: (data) => apiRequest("/dashboard/settings/", { method: "PATCH", body: data }),
 };

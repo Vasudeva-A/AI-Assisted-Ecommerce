@@ -2,10 +2,15 @@ import {
   ArrowLeft,
   ClipboardList,
   FolderTree,
+  Image,
   LayoutDashboard,
+  MessageSquare,
   Package,
   RotateCcw,
+  Settings,
   ShoppingBag,
+  Tag,
+  Users,
 } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 
@@ -13,16 +18,35 @@ import { ThemeToggle } from "../components/ThemeToggle";
 import { useAuth } from "../hooks/useAuth";
 
 const NAV_ITEMS = [
-  { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
-  { to: "/admin/products", label: "Products", icon: Package, end: false },
-  { to: "/admin/categories", label: "Categories & Brands", icon: FolderTree, end: false },
-  { to: "/admin/orders", label: "Orders", icon: ShoppingBag, end: false },
-  { to: "/admin/returns", label: "Returns", icon: RotateCcw, end: false },
-  { to: "/admin/audit-logs", label: "Audit Logs", icon: ClipboardList, end: false },
+  { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true, adminOnly: false },
+  { to: "/admin/products", label: "Products", icon: Package, end: false, adminOnly: false },
+  {
+    to: "/admin/categories",
+    label: "Categories & Brands",
+    icon: FolderTree,
+    end: false,
+    adminOnly: false,
+  },
+  { to: "/admin/orders", label: "Orders", icon: ShoppingBag, end: false, adminOnly: false },
+  { to: "/admin/returns", label: "Returns", icon: RotateCcw, end: false, adminOnly: false },
+  { to: "/admin/reviews", label: "Reviews", icon: MessageSquare, end: false, adminOnly: false },
+  { to: "/admin/users", label: "Users & Roles", icon: Users, end: false, adminOnly: true },
+  { to: "/admin/coupons", label: "Coupons", icon: Tag, end: false, adminOnly: true },
+  { to: "/admin/banners", label: "Banners", icon: Image, end: false, adminOnly: true },
+  { to: "/admin/settings", label: "Site Settings", icon: Settings, end: false, adminOnly: true },
+  {
+    to: "/admin/audit-logs",
+    label: "Audit Logs",
+    icon: ClipboardList,
+    end: false,
+    adminOnly: true,
+  },
 ];
 
 export function AdminLayout() {
   const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
+  const visibleItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-canvas text-ink">
@@ -55,7 +79,7 @@ export function AdminLayout() {
       <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 lg:grid-cols-[220px_1fr] sm:px-6">
         <aside>
           <nav className="flex flex-row gap-1 overflow-x-auto lg:flex-col" aria-label="Admin menu">
-            {NAV_ITEMS.map((item) => {
+            {visibleItems.map((item) => {
               const Icon = item.icon;
               return (
                 <NavLink
