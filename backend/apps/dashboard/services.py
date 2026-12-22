@@ -75,8 +75,10 @@ def get_overview_data(date_from_raw: str | None = None, date_to_raw: str | None 
     )
 
     gross_sales = Decimal("0.00")
+    valid_order_count = 0
     daily_totals = defaultdict(Decimal)
     for row in valid_sales_qs.values("created_at", "total_amount"):
+        valid_order_count += 1
         gross_sales += row["total_amount"]
         day_key = timezone.localtime(row["created_at"]).date().isoformat()
         daily_totals[day_key] += row["total_amount"]
@@ -128,7 +130,7 @@ def get_overview_data(date_from_raw: str | None = None, date_to_raw: str | None 
             "gross_sales": str(gross_sales),
             "refunded_amount": str(refunded_returns),
             "net_sales": str(net_sales),
-            "valid_order_count": valid_sales_qs.count(),
+            "valid_order_count": valid_order_count,
             "total_order_count": sum(status_counts.values()),
             "low_stock_count": len(low_stock_variants),
             "pending_returns_count": pending_returns,

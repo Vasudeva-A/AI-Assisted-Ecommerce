@@ -127,6 +127,7 @@ class Order(models.Model):
         indexes = [
             models.Index(fields=["user", "created_at"], name="orders_user_created_idx"),
             models.Index(fields=["status", "created_at"], name="orders_status_created_idx"),
+            models.Index(fields=["created_at"], name="orders_created_at_idx"),
         ]
         constraints = [
             models.UniqueConstraint(
