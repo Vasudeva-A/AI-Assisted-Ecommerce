@@ -4,12 +4,13 @@ from django.shortcuts import get_object_or_404
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.models import User
 from apps.orders.models import Order, ReturnRequest
 from apps.orders.payments import maybe_release_expired_orders
 
 from .catalog_views import DashboardPagination
 from .models import AuditLog
-from .permissions import IsAdminOrStaff
+from .permissions import IsAdminOnly, IsAdminOrStaff
 from .serializers import (
     AdminOrderDetailSerializer,
     AdminOrderListSerializer,
@@ -107,6 +108,17 @@ class AdminOrderDetailView(APIView):
     def patch(self, request, order_number: str):
         serializer = AdminOrderUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        if serializer.validated_data.get("status") == Order.Status.CANCELLED:
+            existing = get_object_or_404(Order, order_number=order_number)
+            if (
+                existing.payment_status == Order.PaymentStatus.PAID
+                and existing.payment_method == Order.PaymentMethod.RAZORPAY
+                and request.user.role != User.Role.ADMIN
+            ):
+                return Response(
+                    {"detail": "Only admins can cancel and refund paid orders."},
+                    status=403,
+                )
         order = admin_update_order(request, order_number, serializer.validated_data)
         return Response({"order": AdminOrderDetailSerializer(order).data})
 
@@ -142,12 +154,20 @@ class AdminReturnDetailView(APIView):
     def patch(self, request, return_id):
         serializer = AdminReturnUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        if (
+            serializer.validated_data["status"] == ReturnRequest.Status.REFUNDED
+            and request.user.role != User.Role.ADMIN
+        ):
+            return Response(
+                {"detail": "Only admins can issue refunds."},
+                status=403,
+            )
         ret = admin_update_return(request, return_id, serializer.validated_data)
         return Response({"return_request": AdminReturnSerializer(ret).data})
 
 
 class AdminAuditLogListView(APIView):
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [IsAdminOnly]
 
     def get(self, request):
         queryset = AuditLog.objects.select_related("actor").order_by("-created_at")
