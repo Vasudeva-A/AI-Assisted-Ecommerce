@@ -178,7 +178,7 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
 GOOGLE_REDIRECT_URI = os.getenv(
-    "GOOGLE_REDIRECT_URI", "http://localhost:8000/api/v1/auth/google/callback/"
+    "GOOGLE_REDIRECT_URI", f"{FRONTEND_URL}/api/v1/auth/google/callback/"
 ).strip()
 
 EMAIL_VERIFICATION_TTL_HOURS = 24

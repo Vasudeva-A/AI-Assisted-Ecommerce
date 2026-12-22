@@ -3,19 +3,25 @@ $ErrorActionPreference = "Continue"
 
 function Test-TcpPort {
     param([string]$HostName = "127.0.0.1", [int]$Port)
-    $client = New-Object System.Net.Sockets.TcpClient
     try {
-        $async = $client.BeginConnect($HostName, $Port, $null, $null)
-        if ($async.AsyncWaitHandle.WaitOne(400, $false) -and $client.Connected) {
-            $client.EndConnect($async)
-            return $true
-        }
-        return $false
+        $addresses = [System.Net.Dns]::GetHostAddresses($HostName)
     } catch {
         return $false
-    } finally {
-        $client.Close()
     }
+    foreach ($addr in $addresses) {
+        $client = New-Object System.Net.Sockets.TcpClient($addr.AddressFamily)
+        try {
+            $async = $client.BeginConnect($addr, $Port, $null, $null)
+            if ($async.AsyncWaitHandle.WaitOne(400, $false) -and $client.Connected) {
+                $client.EndConnect($async)
+                return $true
+            }
+        } catch {
+        } finally {
+            $client.Close()
+        }
+    }
+    return $false
 }
 
 function Show-ServiceStatus {
@@ -37,4 +43,4 @@ $ollamaReady = if (Test-Path (Join-Path $script:OllamaDir "ollama.exe")) { "" } 
 Write-Host ("{0,-12} {1}" -f "SQLite", $sqliteNote)
 Show-ServiceStatus -Name "Ollama" -HostName $ollamaUri.Host -Port $ollamaUri.Port -Note $ollamaReady
 Show-ServiceStatus -Name "Django" -Port 8000 -Note $djangoReady
-Show-ServiceStatus -Name "Vite" -Port 5173 -Note $viteReady
+Show-ServiceStatus -Name "Vite" -HostName "localhost" -Port 5173 -Note $viteReady

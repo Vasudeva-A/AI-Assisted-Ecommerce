@@ -4,10 +4,10 @@ Google sign-in is already implemented in the backend (`GET /api/v1/auth/google/`
 
 ## Redirect URI to Register
 
-Add this exact Authorized redirect URI in Google Cloud Console:
+In development, the callback goes through the Vite proxy so the OAuth `state` cookie and JWT cookies stay on the same origin (`http://localhost:5173`):
 
 ```text
-http://localhost:8000/api/v1/auth/google/callback/
+http://localhost:5173/api/v1/auth/google/callback/
 ```
 
 For production, add your HTTPS backend callback URL as well:
@@ -27,13 +27,13 @@ https://your-api-domain.example/api/v1/auth/google/callback/
 3. Go to **APIs & Services > Credentials > Create Credentials > OAuth client ID**:
    - Application type: **Web application**.
    - Authorized JavaScript origins: `http://localhost:5173`
-   - Authorized redirect URIs: `http://localhost:8000/api/v1/auth/google/callback/`
+   - Authorized redirect URIs: `http://localhost:5173/api/v1/auth/google/callback/`
 4. Copy the generated Client ID and Client Secret into your local `.env`:
 
 ```env
 GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=your-client-secret
-GOOGLE_REDIRECT_URI=http://localhost:8000/api/v1/auth/google/callback/
+GOOGLE_REDIRECT_URI=http://localhost:5173/api/v1/auth/google/callback/
 ```
 
 5. Restart the Django server. `GET /api/v1/auth/config/` will now return `{"googleOAuthEnabled": true}` and the **Continue with Google** button will appear on `/login` and `/register`.

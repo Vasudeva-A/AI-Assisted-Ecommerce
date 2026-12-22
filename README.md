@@ -51,9 +51,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\stop.ps1
 
 ## Local URLs and Files
 
-- Frontend: `http://127.0.0.1:5173` (proxies `/api` and `/media` to Django for same-origin cookies and CSRF)
-- Backend API: `http://127.0.0.1:8000/api/v1/`
-- Health check: `http://127.0.0.1:8000/api/v1/health/`
+- Frontend: `http://localhost:5173` (proxies `/api` and `/media` to Django at `http://127.0.0.1:8000` for same-origin cookies and CSRF)
+- Backend API: `http://localhost:5173/api/v1/` (direct dev server: `http://127.0.0.1:8000/api/v1/`)
+- Health check: `http://localhost:5173/api/v1/health/`
 - SQLite database: `backend/db.sqlite3` (via `DATABASE_URL=sqlite:///db.sqlite3`)
 - Ollama: `127.0.0.1:11435` (models in `tools/ollama-models`)
 

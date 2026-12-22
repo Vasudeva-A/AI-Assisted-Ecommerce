@@ -12,19 +12,25 @@ function Write-PidFile {
 
 function Test-TcpPort {
     param([string]$HostName = "127.0.0.1", [int]$Port)
-    $client = New-Object System.Net.Sockets.TcpClient
     try {
-        $async = $client.BeginConnect($HostName, $Port, $null, $null)
-        if ($async.AsyncWaitHandle.WaitOne(400, $false) -and $client.Connected) {
-            $client.EndConnect($async)
-            return $true
-        }
-        return $false
+        $addresses = [System.Net.Dns]::GetHostAddresses($HostName)
     } catch {
         return $false
-    } finally {
-        $client.Close()
     }
+    foreach ($addr in $addresses) {
+        $client = New-Object System.Net.Sockets.TcpClient($addr.AddressFamily)
+        try {
+            $async = $client.BeginConnect($addr, $Port, $null, $null)
+            if ($async.AsyncWaitHandle.WaitOne(400, $false) -and $client.Connected) {
+                $client.EndConnect($async)
+                return $true
+            }
+        } catch {
+        } finally {
+            $client.Close()
+        }
+    }
+    return $false
 }
 
 function Start-Ollama {
@@ -84,14 +90,14 @@ function Start-Vite {
         Write-Host "Frontend (Vite): node_modules missing. Run npm install in frontend\."
         return
     }
-    if (Test-TcpPort -Port 5173) {
-        Write-Host "Frontend (Vite): already listening on 127.0.0.1:5173."
+    if (Test-TcpPort -HostName "localhost" -Port 5173) {
+        Write-Host "Frontend (Vite): already listening on http://localhost:5173."
         return
     }
     $outLog = Join-Path $script:LogsDir "vite.log"
     $errLog = Join-Path $script:LogsDir "vite-err.log"
-    Write-Host "Frontend (Vite): starting on http://127.0.0.1:5173..."
-    $proc = Start-Process -FilePath $nodeExe -ArgumentList "`"$viteBin`" --host 127.0.0.1 --port 5173" -WorkingDirectory $script:FrontendDir -PassThru -WindowStyle Hidden -RedirectStandardOutput $outLog -RedirectStandardError $errLog
+    Write-Host "Frontend (Vite): starting on http://localhost:5173..."
+    $proc = Start-Process -FilePath $nodeExe -ArgumentList "`"$viteBin`" --host localhost --port 5173 --strictPort" -WorkingDirectory $script:FrontendDir -PassThru -WindowStyle Hidden -RedirectStandardOutput $outLog -RedirectStandardError $errLog
     Write-PidFile -Name "vite" -ProcessId $proc.Id
     Write-Host "Frontend (Vite): running (PID $($proc.Id))."
 }
