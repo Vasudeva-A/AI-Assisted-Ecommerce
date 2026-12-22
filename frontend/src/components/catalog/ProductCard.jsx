@@ -1,0 +1,60 @@
+import { motion } from "framer-motion";
+import { Package } from "lucide-react";
+import { Link } from "react-router-dom";
+
+import { formatPrice } from "../../utils/format";
+import { Badge } from "../Badge";
+
+export function ProductCard({ product, index = 0 }) {
+  const minPrice = Number(product.min_price ?? product.base_price);
+  const maxPrice = Number(product.max_price ?? product.base_price);
+  const priceLabel =
+    maxPrice > minPrice
+      ? `${formatPrice(minPrice)} - ${formatPrice(maxPrice)}`
+      : formatPrice(minPrice);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, delay: Math.min(index * 0.03, 0.2) }}
+    >
+      <Link
+        to={`/products/${product.slug}`}
+        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-all hover:border-line-strong hover:shadow-sm"
+      >
+        <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface-muted">
+          {product.primary_image_url ? (
+            <img
+              src={product.primary_image_url}
+              alt={product.name}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-ink-subtle">
+              <Package className="h-8 w-8" />
+            </div>
+          )}
+          <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+            {!product.in_stock && <Badge tone="danger">Out of stock</Badge>}
+            {product.in_stock && product.is_featured && <Badge tone="accent">Featured</Badge>}
+          </div>
+        </div>
+
+        <div className="flex flex-1 flex-col gap-1.5 p-4">
+          <div className="flex items-center justify-between gap-2 text-xs text-ink-subtle">
+            <span className="truncate">{product.brand_name || product.category_name}</span>
+            {product.active_variant_count > 1 && (
+              <span className="shrink-0">{product.active_variant_count} options</span>
+            )}
+          </div>
+          <h3 className="line-clamp-2 text-sm font-semibold text-ink group-hover:text-accent">
+            {product.name}
+          </h3>
+          <p className="mt-auto pt-1 text-sm font-semibold text-ink">{priceLabel}</p>
+        </div>
+      </Link>
+    </motion.div>
+  );
+}

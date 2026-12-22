@@ -30,6 +30,12 @@ export function StorefrontLayout() {
           </Link>
 
           <nav className="flex items-center gap-2 sm:gap-3" aria-label="Primary navigation">
+            <Link
+              to="/products"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+            >
+              Shop
+            </Link>
             <ThemeToggle />
             {user ? (
               <>

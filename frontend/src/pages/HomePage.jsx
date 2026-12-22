@@ -1,36 +1,39 @@
 import { motion } from "framer-motion";
-import { ArrowRight, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
+import { ArrowRight, PackageOpen } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { Card } from "../components/Card";
-import { useAuth } from "../hooks/useAuth";
-
-const HIGHLIGHTS = [
-  {
-    icon: ShieldCheck,
-    title: "Session security",
-    description:
-      "httpOnly JWT cookies with automatic refresh rotation, CSRF protection, and login rate limiting.",
-  },
-  {
-    icon: UserCheck,
-    title: "Account management",
-    description:
-      "Email verification, password reset and change, avatar upload validation, and multiple addresses.",
-  },
-  {
-    icon: Sparkles,
-    title: "Ready for catalog and agent",
-    description:
-      "Design tokens and light/dark themes are in place for the storefront, dashboard, and Ollama assistant.",
-  },
-];
+import { catalogApi } from "../api/catalogApi";
+import { Alert } from "../components/Alert";
+import { EmptyState } from "../components/EmptyState";
+import { ProductGridSkeleton, Skeleton } from "../components/Skeleton";
+import { ProductCard } from "../components/catalog/ProductCard";
 
 export function HomePage() {
-  const { user } = useAuth();
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    catalogApi
+      .getHome()
+      .then((res) => {
+        if (active) setData(res);
+      })
+      .catch((err) => {
+        if (active) setError(err.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -39,60 +42,135 @@ export function HomePage() {
       >
         <div className="max-w-2xl space-y-5">
           <p className="text-xs font-semibold uppercase tracking-widest text-accent">
-            Phase 1 Foundation
+            Seasonal Edit
           </p>
           <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
-            Thoughtful shopping, backed by clean engineering.
+            Thoughtful staples for daily wear and calm spaces.
           </h1>
           <p className="text-base leading-relaxed text-ink-muted">
-            Kora Market starts with secure authentication, profile management, and a consistent
-            design system. The product catalog, cart, admin dashboard, and local AI assistant build
-            on top of this base.
+            Explore natural-fiber apparel, durable carry goods, and studio ceramics with live stock
+            visibility and transparent pricing.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
-            {user ? (
-              <Link
-                to="/account"
-                className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
-              >
-                <span>Open your account</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            ) : (
-              <>
-                <Link
-                  to="/register"
-                  className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
-                >
-                  <span>Create an account</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  to="/login"
-                  className="inline-flex items-center gap-2 rounded-lg border border-line-strong bg-surface px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-surface-muted"
-                >
-                  Sign in
-                </Link>
-              </>
-            )}
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+            >
+              <span>Shop catalog</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/products?sort=featured"
+              className="inline-flex items-center gap-2 rounded-lg border border-line-strong bg-surface px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-surface-muted"
+            >
+              Featured picks
+            </Link>
           </div>
         </div>
       </motion.section>
 
-      <section className="grid gap-4 md:grid-cols-3">
-        {HIGHLIGHTS.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Card key={item.title} className="space-y-3">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                <Icon className="h-5 w-5" />
-              </div>
-              <h2 className="text-base font-semibold text-ink">{item.title}</h2>
-              <p className="text-sm leading-relaxed text-ink-muted">{item.description}</p>
-            </Card>
-          );
-        })}
+      {error && <Alert variant="danger">{error}</Alert>}
+
+      <section className="space-y-5">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-semibold tracking-tight text-ink">Shop by category</h2>
+            <p className="text-sm text-ink-muted">Curated departments across the store.</p>
+          </div>
+          <Link to="/products" className="text-sm font-medium text-accent hover:underline">
+            View all
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <Skeleton key={index} className="aspect-[4/3] w-full rounded-2xl" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {(data?.categories || []).map((category) => (
+              <Link
+                key={category.id}
+                to={`/products?category=${encodeURIComponent(category.slug)}`}
+                className="group overflow-hidden rounded-2xl border border-line bg-surface transition-all hover:border-line-strong hover:shadow-sm"
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden bg-surface-muted">
+                  {category.image_url && (
+                    <img
+                      src={category.image_url}
+                      alt={category.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  )}
+                </div>
+                <div className="p-3.5">
+                  <h3 className="text-sm font-semibold text-ink group-hover:text-accent">
+                    {category.name}
+                  </h3>
+                  <p className="text-xs text-ink-subtle">{category.product_count} products</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
+
+      <section className="space-y-5">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-semibold tracking-tight text-ink">Featured products</h2>
+            <p className="text-sm text-ink-muted">Standout pieces selected from the collection.</p>
+          </div>
+          <Link
+            to="/products?sort=featured"
+            className="text-sm font-medium text-accent hover:underline"
+          >
+            Browse featured
+          </Link>
+        </div>
+
+        {loading ? (
+          <ProductGridSkeleton count={4} />
+        ) : data?.featured_products?.length ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {data.featured_products.map((product, index) => (
+              <ProductCard key={product.id} product={product} index={index} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            icon={PackageOpen}
+            title="No featured products yet"
+            description="Run the catalog seed command to populate sample products."
+          />
+        )}
+      </section>
+
+      {!loading && data?.newest_products?.length > 0 && (
+        <section className="space-y-5">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">New arrivals</h2>
+              <p className="text-sm text-ink-muted">Fresh additions across every category.</p>
+            </div>
+            <Link
+              to="/products?sort=newest"
+              className="text-sm font-medium text-accent hover:underline"
+            >
+              See latest
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {data.newest_products.map((product, index) => (
+              <ProductCard key={product.id} product={product} index={index} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
