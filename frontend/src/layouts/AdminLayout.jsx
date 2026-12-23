@@ -59,7 +59,7 @@ export function AdminLayout() {
               to="/admin"
               className="text-sm font-semibold tracking-tight text-ink sm:text-base"
             >
-              Kora Market Admin
+              Kinetix Admin
             </Link>
             <span className="hidden rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent sm:inline">
               {user?.role}

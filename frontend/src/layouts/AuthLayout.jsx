@@ -1,4 +1,3 @@
-import { ShoppingBag } from "lucide-react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 
 import { PageTransition } from "../components/PageTransition";
@@ -12,13 +11,10 @@ export function AuthLayout() {
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-5 sm:px-6">
         <Link
           to="/"
-          aria-label="Kora Market home"
-          className="inline-flex min-h-9 items-center gap-2 rounded-lg text-base font-semibold tracking-tight"
+          aria-label="Kinetix home"
+          className="inline-flex min-h-9 items-center gap-2 rounded-lg text-base font-extrabold uppercase tracking-[0.16em]"
         >
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-ink">
-            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <span>Kora Market</span>
+          <span>Kinetix</span>
         </Link>
         <div className="flex items-center gap-2">
           <Link

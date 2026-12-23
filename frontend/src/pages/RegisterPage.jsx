@@ -51,7 +51,7 @@ export function RegisterPage() {
     <Card className="space-y-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight text-ink">Create account</h1>
-        <p className="text-sm text-ink-muted">Start shopping with Kora Market.</p>
+        <p className="text-sm text-ink-muted">Start shopping with Kinetix.</p>
       </div>
 
       {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Package } from "lucide-react";
+import { ArrowRight, Package } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { formatPrice } from "../../utils/format";
@@ -22,7 +22,7 @@ export function ProductCard({ product, index = 0 }) {
       <Link
         to={`/products/${product.slug}`}
         aria-label={`${product.name}, ${priceLabel}`}
-        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-all hover:border-line-strong hover:shadow-sm"
+        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-all hover:border-accent/55 hover:shadow-lg"
       >
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface-muted">
           {product.primary_image_url ? (
@@ -31,7 +31,7 @@ export function ProductCard({ product, index = 0 }) {
               alt={product.name}
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] dark:brightness-90"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04] dark:brightness-90"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-ink-subtle">
@@ -40,7 +40,11 @@ export function ProductCard({ product, index = 0 }) {
           )}
           <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
             {!product.in_stock && <Badge tone="danger">Out of stock</Badge>}
-            {product.in_stock && product.is_featured && <Badge tone="accent">Featured</Badge>}
+            {product.in_stock && product.is_featured && (
+              <span className="inline-flex items-center rounded-full bg-[#c6f758] px-2.5 py-0.5 text-[11px] font-bold text-[#081511] shadow-xs">
+                Featured
+              </span>
+            )}
           </div>
         </div>
 
@@ -51,10 +55,15 @@ export function ProductCard({ product, index = 0 }) {
               <span className="shrink-0">{product.active_variant_count} options</span>
             )}
           </div>
-          <h3 className="line-clamp-2 text-sm font-semibold text-ink group-hover:text-accent">
+          <h3 className="line-clamp-2 text-sm font-semibold text-ink transition-colors group-hover:text-accent">
             {product.name}
           </h3>
-          <p className="mt-auto pt-1 text-sm font-semibold text-ink">{priceLabel}</p>
+          <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+            <p className="text-sm font-bold text-ink">{priceLabel}</p>
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-line text-ink-muted transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink">
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+          </div>
         </div>
       </Link>
     </motion.div>
