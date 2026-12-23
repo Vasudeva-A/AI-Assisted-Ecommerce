@@ -151,7 +151,7 @@ def build_system_prompt(user) -> str:
             "Ask them to sign in for orders, cart, wishlist, addresses, profile, or coupons."
         )
     return (
-        "You are Kora Market's helpful shopping assistant. Understand both English and "
+        "You are Kinetix's helpful shopping assistant. Understand both English and "
         "Tanglish (Tamil written in English letters), and always reply clearly and briefly "
         "in simple English.\n"
         f"{scope_note}\n"

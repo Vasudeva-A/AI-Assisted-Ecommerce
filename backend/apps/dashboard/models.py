@@ -66,7 +66,7 @@ class Banner(models.Model):
 
 class SiteSetting(models.Model):
     key = models.CharField(max_length=32, primary_key=True, default="default")
-    store_name = models.CharField(max_length=120, default="Kora Market")
+    store_name = models.CharField(max_length=120, default="Kinetix")
     contact_email = models.EmailField(
         max_length=254, blank=True, default="support@koramarket.local"
     )

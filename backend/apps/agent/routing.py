@@ -450,7 +450,7 @@ def format_tool_reply(
     if tool_name == "get_store_policies":
         methods = ", ".join(payload.get("payment_methods") or []) or "Not listed"
         lines = [
-            f"{payload.get('store_name', 'Kora Market')} store policies:",
+            f"{payload.get('store_name', 'Kinetix')} store policies:",
             f"- Shipping fee: {format_inr(payload.get('shipping_fee_inr', '0'))}",
             (
                 "- Free shipping threshold: "

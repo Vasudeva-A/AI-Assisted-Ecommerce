@@ -1,4 +1,4 @@
-# Kora Market — AI-Assisted E-Commerce
+# Kinetix — AI-Assisted E-Commerce
 
 Full-stack e-commerce web application with a custom React admin dashboard and a local Ollama AI shopping agent. All runtimes, dependencies, models, and caches stay inside this project folder with no global installs, registry edits, or system PATH changes.
 

@@ -20,7 +20,7 @@ def get_site_settings() -> SiteSetting:
     setting, _ = SiteSetting.objects.get_or_create(
         key="default",
         defaults={
-            "store_name": "Kora Market",
+            "store_name": "Kinetix",
             "contact_email": "support@koramarket.local",
             "shipping_fee": Decimal("99.00"),
             "free_shipping_threshold": Decimal("1999.00"),

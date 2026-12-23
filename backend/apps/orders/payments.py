@@ -108,7 +108,7 @@ def build_razorpay_checkout_config(order: Order, payment: Payment, user) -> dict
         "key": settings.RAZORPAY_KEY_ID,
         "amount": int(order.total_amount * 100),
         "currency": payment.currency,
-        "name": "Kora Market",
+        "name": "Kinetix",
         "description": f"Order {order.order_number} (Test Mode)",
         "order_id": payment.provider_order_id,
         "prefill": {
