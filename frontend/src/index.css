@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-script: "Caveat", cursive;
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
   --color-surface-muted: var(--bg-surface-muted);
@@ -14,6 +15,10 @@
   --color-accent-hover: var(--accent-primary-hover);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-pill: var(--pill-bg);
+  --color-pill-ink: var(--pill-ink);
+  --color-pill-active: var(--pill-active-bg);
+  --color-pill-active-ink: var(--pill-active-ink);
   --color-success: var(--status-success);
   --color-success-soft: var(--status-success-soft);
   --color-warning: var(--status-warning);
@@ -24,48 +29,56 @@
 }
 
 :root {
-  --bg-canvas: #f7f5f2;
+  --bg-canvas: #f3f6ef;
   --bg-surface: #ffffff;
-  --bg-surface-muted: #f0ece6;
-  --text-primary: #181715;
-  --text-secondary: #57524a;
-  --text-tertiary: #665f55;
-  --border-default: #e5dfd6;
-  --border-strong: #cfc6b8;
-  --accent-primary: #1f3a3d;
-  --accent-primary-hover: #16292c;
-  --accent-ink: #ffffff;
-  --accent-soft: #e6eded;
-  --status-success: #1d6b47;
-  --status-success-soft: #e4f2eb;
-  --status-warning: #8a5a10;
-  --status-warning-soft: #f9efdc;
-  --status-danger: #9e2a2b;
+  --bg-surface-muted: #e8eee2;
+  --text-primary: #0b1914;
+  --text-secondary: #3f524a;
+  --text-tertiary: #556860;
+  --border-default: #d5dfd0;
+  --border-strong: #b7c6b1;
+  --accent-primary: #112d23;
+  --accent-primary-hover: #0a1d16;
+  --accent-ink: #c6f758;
+  --accent-soft: #e2f2c4;
+  --pill-bg: #ffffff;
+  --pill-ink: #0c1a15;
+  --pill-active-bg: #0f261e;
+  --pill-active-ink: #f6f8f3;
+  --status-success: #166534;
+  --status-success-soft: #dcfce7;
+  --status-warning: #854d0e;
+  --status-warning-soft: #fef9c3;
+  --status-danger: #991b1b;
   --status-danger-ink: #ffffff;
-  --status-danger-soft: #f9e6e6;
+  --status-danger-soft: #fee2e2;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg-canvas: #121210;
-  --bg-surface: #1b1a17;
-  --bg-surface-muted: #24221e;
-  --text-primary: #f2efe9;
-  --text-secondary: #b9b2a7;
-  --text-tertiary: #9c958b;
-  --border-default: #2d2a25;
-  --border-strong: #413c34;
-  --accent-primary: #6ba5a9;
-  --accent-primary-hover: #81b8bc;
-  --accent-ink: #101616;
-  --accent-soft: #1d2d2f;
-  --status-success: #5fb88b;
-  --status-success-soft: #172a21;
-  --status-warning: #e0ad58;
-  --status-warning-soft: #2c2416;
-  --status-danger: #e27879;
-  --status-danger-ink: #1a0e0e;
-  --status-danger-soft: #2e191a;
+  --bg-canvas: #081511;
+  --bg-surface: #0e221b;
+  --bg-surface-muted: #143026;
+  --text-primary: #f4f7f1;
+  --text-secondary: #a8bbb2;
+  --text-tertiary: #7f968b;
+  --border-default: #1e3b30;
+  --border-strong: #2d5446;
+  --accent-primary: #c6f758;
+  --accent-primary-hover: #d3fb78;
+  --accent-ink: #081511;
+  --accent-soft: rgba(198, 247, 88, 0.14);
+  --pill-bg: #f5f7f2;
+  --pill-ink: #0c1a15;
+  --pill-active-bg: #0b1c17;
+  --pill-active-ink: #f5f7f2;
+  --status-success: #74e39a;
+  --status-success-soft: rgba(116, 227, 154, 0.14);
+  --status-warning: #f6c963;
+  --status-warning-soft: rgba(246, 201, 99, 0.14);
+  --status-danger: #ff8c8c;
+  --status-danger-ink: #1b0b0b;
+  --status-danger-soft: rgba(255, 140, 140, 0.14);
   color-scheme: dark;
 }
 
@@ -92,6 +105,29 @@
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
   }
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
+.kinetix-hero-surface {
+  background:
+    radial-gradient(60% 75% at 72% 45%, rgba(61, 108, 66, 0.55) 0%, rgba(14, 34, 27, 0) 70%),
+    radial-gradient(45% 55% at 18% 20%, rgba(198, 247, 88, 0.08) 0%, rgba(8, 21, 17, 0) 70%),
+    linear-gradient(135deg, #0b1e18 0%, #091713 55%, #06120e 100%);
+}
+
+.kinetix-spotlight-surface {
+  background:
+    radial-gradient(48% 90% at 24% 55%, rgba(68, 114, 72, 0.55) 0%, rgba(14, 34, 27, 0) 70%),
+    linear-gradient(125deg, #0d221b 0%, #081511 65%, #0b1d17 100%);
+}
+
+.kinetix-spotlight-ring {
+  box-shadow:
+    0 0 0 1px rgba(198, 247, 88, 0.28),
+    0 0 60px rgba(198, 247, 88, 0.12);
 }
 
 @media (prefers-reduced-motion: reduce) {
